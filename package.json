@@ -1,6 +1,6 @@
 {
   "name": "ctxgate",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "A sufficient local repository context engine, evaluated against explicit baselines.",
   "type": "module",

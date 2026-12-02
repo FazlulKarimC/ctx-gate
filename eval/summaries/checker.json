@@ -1,11 +1,11 @@
 {
   "schema_version": 1,
-  "started_at": "2026-10-26T18:04:18.797Z",
-  "finished_at": "2026-10-26T18:04:45.521Z",
-  "runtime": "v24.22.1",
+  "started_at": "2026-12-02T18:43:14.996Z",
+  "finished_at": "2026-12-02T18:43:37.365Z",
+  "runtime": "v24.22.2",
   "platform": "win32",
   "manifest_sha256": "f89e8df8be952368d0d9fa2da01a0b61d722b3874f09febcd3c7f5262d6405bc",
-  "source_manifest": "eval/runs/checker/2026-10-26T18-04-18-797Z/registration.json",
+  "source_manifest": "eval/runs/checker/2026-12-02T18-43-14-996Z/registration.json",
   "total": 16,
   "matched": 16,
   "complete": 12,
@@ -42,7 +42,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 950.1858,
+      "elapsed_ms": 672.4473999999999,
       "direct": "forbidden",
       "transitive": "not evaluated"
     },
@@ -66,7 +66,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 914.7392,
+      "elapsed_ms": 669.0437000000002,
       "direct": "forbidden",
       "transitive": "not evaluated"
     },
@@ -90,7 +90,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 864.9527000000007,
+      "elapsed_ms": 671.9270999999999,
       "direct": "forbidden",
       "transitive": "not evaluated"
     },
@@ -114,7 +114,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 864.7307000000001,
+      "elapsed_ms": 672.4313000000002,
       "direct": "forbidden",
       "transitive": "not evaluated"
     },
@@ -138,7 +138,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 854.3951000000006,
+      "elapsed_ms": 642.4002999999993,
       "direct": "allowed by runtime-only rule",
       "transitive": "not evaluated"
     },
@@ -162,7 +162,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 867.2219999999998,
+      "elapsed_ms": 702.0505000000003,
       "direct": "allowed",
       "transitive": "UI reaches DB through service; intentionally not forbidden"
     },
@@ -187,7 +187,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 910.9045000000006,
+      "elapsed_ms": 773.1176999999989,
       "direct": "completed move removes forbidden edge",
       "transitive": "DB remains reachable through service"
     },
@@ -211,7 +211,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 822.1196,
+      "elapsed_ms": 663.7602999999999,
       "direct": "forbidden even when written by child process",
       "transitive": "not evaluated"
     },
@@ -235,7 +235,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 828.1466999999993,
+      "elapsed_ms": 651.4598999999998,
       "direct": "declared external and builtin allowed",
       "transitive": "not evaluated"
     },
@@ -260,7 +260,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 919.9585000000006,
+      "elapsed_ms": 701.9928999999993,
       "direct": "existing forbidden edge",
       "transitive": "not evaluated"
     },
@@ -285,7 +285,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 874.7870999999977,
+      "elapsed_ms": 666.7196000000004,
       "direct": "removed forbidden edge",
       "transitive": "not evaluated"
     },
@@ -309,7 +309,7 @@
         "skipped_files": 0,
         "reasons": []
       },
-      "elapsed_ms": 877.7587999999996,
+      "elapsed_ms": 687.8711999999996,
       "direct": "forbidden under trusted base policy",
       "transitive": "not evaluated"
     },
@@ -338,7 +338,7 @@
           }
         ]
       },
-      "elapsed_ms": 913.8940000000002,
+      "elapsed_ms": 748.0208999999995,
       "direct": "unknown target",
       "transitive": "unknown"
     },
@@ -367,7 +367,7 @@
           }
         ]
       },
-      "elapsed_ms": 855.5282999999981,
+      "elapsed_ms": 657.3022999999994,
       "direct": "unknown target",
       "transitive": "unknown"
     },
@@ -396,7 +396,7 @@
           }
         ]
       },
-      "elapsed_ms": 880.8437999999987,
+      "elapsed_ms": 717.0715999999993,
       "direct": "unknown due to parse error",
       "transitive": "unknown"
     },
@@ -432,7 +432,7 @@
           }
         ]
       },
-      "elapsed_ms": 883.0109000000011,
+      "elapsed_ms": 700.7642000000014,
       "direct": "forbidden target edge; novelty unproven",
       "transitive": "unknown"
     }

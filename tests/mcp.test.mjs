@@ -141,17 +141,17 @@ test("stdio MCP negotiates three fixed-root tools, preserves one counted payload
 });
 
 test("MCP validates allowances/unknown fields and handles concurrent requests without prompt logging", async (t) => {
-  const root = await fixture(t),
-    observations = [],
-    server = createMcpServer(root, (event) => observations.push(event)),
-    client = new Client({ name: "ctxgate-in-memory-test", version: "1" });
+  let server, client;
+  const root = await fixture(t, async () => {
+    await client?.close();
+    await server?.close();
+  });
+  const observations = [];
+  server = createMcpServer(root, (event) => observations.push(event));
+  client = new Client({ name: "ctxgate-in-memory-test", version: "1" });
   const [left, right] = InMemoryTransport.createLinkedPair();
   await server.connect(left);
   await client.connect(right);
-  t.after(async () => {
-    await client.close();
-    await server.close();
-  });
   for (const args of [
     { query: "x", budget_tokens: 4001 },
     { query: "x", encoding: "invented" },

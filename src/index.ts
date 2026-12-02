@@ -1,3 +1,4 @@
+export { PACKAGE_VERSION } from "./version.js";
 export * from "./contracts/index.js";
 export { check, renderCheck, CheckOptionsSchema } from "./checker/index.js";
 export type { CheckOptions } from "./checker/index.js";

@@ -1,4 +1,8 @@
-import { type ContextResult, type ExpandResult } from "../contracts/index.js";
+import {
+  type AnyContextResult,
+  type AnyExpandResult,
+  type ResponseFormat,
+} from "../contracts/index.js";
 
 export type Encoding = "estimate" | "cl100k_base" | "o200k_base";
 export interface Counter {
@@ -41,6 +45,7 @@ export interface BudgetOptions {
   remaining_tokens?: number;
   max_bytes?: number;
   encoding?: Encoding;
+  format?: ResponseFormat;
 }
 export async function responseBudget(
   defaultLimit: number,
@@ -69,10 +74,10 @@ export async function responseBudget(
     },
   };
 }
-export const renderResult = (result: ContextResult | ExpandResult) =>
+export const renderResult = (result: AnyContextResult | AnyExpandResult) =>
   JSON.stringify(result) + "\n";
 /** Measure the same compact envelope emitted by the CLI, including self-counting fields. */
-export function measure<T extends ContextResult | ExpandResult>(
+export function measure<T extends AnyContextResult | AnyExpandResult>(
   result: T,
   counter: Counter,
 ): boolean {

@@ -40,14 +40,14 @@ When an AI coding agent modifies a non-trivial repository, three distinct failur
 
 ### Core Capabilities
 1. **Deterministic Repository Snapshot & Indexing (`ctxgate index`)**
-   - Captures either the live worktree (with double-scan verification to detect mid-index mutations) or an immutable Git commit (`git ls-tree` + byte-framed `git cat-file --batch`).
+   - Captures either the live worktree (with full double-scan verification on `index` / `check` and a 2-second racy-clean `(size, mtime_ns, ctime_ns, ino)` fast path + live-byte excerpt verification on warm `context()` / `expand()`) or an immutable Git commit (`git ls-tree` + byte-framed `git cat-file --batch`).
    - Uses TypeScript's syntax parser and module-resolution rules over the captured view (`node:sqlite` WAL + FTS5) without constructing a heavy semantic `ts.Program` or falling back to live `node_modules`.
 2. **Budgeted Lexical Evidence Packing (`ctxgate context`)**
    - Combines path anchors, explicit `symbol:` anchors, code-shaped identifiers, quoted phrases, camelCase/snake_case subtokens, and BM25-weighted FTS5 search (`[8, 4, 2, 2, 1]`).
    - Focuses within matched functions (Lexical `v2`) so long functions return both the signature entry and the highest-scoring internal branch window.
-   - Enforces a strict token budget (default `2,000` tokens, max `4,000`, using `bytes_div_3` or exact local `o200k_base`/`cl100k_base` via `js-tiktoken`) and a hard `16 KiB` UTF-8 ceiling over the **entire serialized JSON response plus trailing newline**.
+   - Enforces a strict token budget (default `2,000` tokens, max `4,000`, using `estimate` `utf8-bytes/3` or exact local `o200k_base`/`cl100k_base` via `js-tiktoken`) and a hard `16 KiB` UTF-8 ceiling over the **entire serialized JSON response plus trailing newline**—with opt-in `--format compact` hoisting `root_id`/`view_id` once to cut envelope tokens by `24.18%`.
 3. **Source-Bound Reference Expansion (`ctxgate expand`)**
-   - Every returned excerpt carries a structured provenance reference (`root_id`, `view_id`, `path`, `content_hash`, `start_line`, `end_line`).
+   - Every returned excerpt carries a structured provenance reference (standard `{ schema_version, root_id, view_id, path, content_hash, start_line, end_line }` or compact `{ path, content_hash, start_line, end_line }`).
    - Expanding a reference re-verifies the current file's SHA-256 hash; if the file changed, `expand` returns `status: "stale_reference"` with a replacement reference and **withholds stale source lines**.
 4. **Evidence-Gated Optional Features (`--neighbors`, `--notes`)**
    - One-hop import neighbors and human-reviewed `.ctx/notes/*.md` with SHA-256 evidence bindings are supported, but **disabled by default** because controlled experiments showed they displaced higher-value lexical code under fixed 1,000–4,000 token budgets.

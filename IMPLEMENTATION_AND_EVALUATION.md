@@ -1,6 +1,6 @@
 # Implementation Plan, Experiments & Evaluation Record
 
-This document consolidates the implementation roadmap, empirical benchmark results across all phases, post-study maintenance fixes (`v0.1.1`), and the completed **12-arm Gemini 3.5 Flash Lite (`gemini-3.5-flash-lite`, `low` reasoning) held-out A/B evaluation**.
+This document consolidates the implementation roadmap, empirical benchmark results across all phases, maintenance fixes and systems optimizations (`v0.1.1–v0.1.2`), and the completed **12-arm Gemini 3.5 Flash Lite (`gemini-3.5-flash-lite`, `low` reasoning) held-out A/B evaluation**.
 
 ---
 
@@ -72,35 +72,43 @@ Registered 16-case patch study ([`eval/manifests/checker-cases.json`](eval/manif
 - **Complete comparisons (`12 / 16`):** `6` true positives (`0` false negatives) covering direct runtime imports, TS path aliases, `require()`, dynamic `import()`, out-of-band shell writes, and candidate `.ctx/config.json` / `.gitignore` bypass attempts; `6` true negatives (`0` false positives) covering `import type`, service-layer indirection (`UI -> service -> DB`), declared external packages, and line-shifted existing debt.
 - **Incomplete comparisons (`4 / 16`):** Missing local targets, dynamic variable imports, syntax errors, and missing baseline commits all exited `2` (`incomplete`) without false-clean verdicts.
 
-### 2.5 Operational Scaling Profile (Phase 7)
-Measured fresh CLI child processes across synthetic repositories of `106`, `506`, and `1,006` files ([`eval/summaries/operational.json`](eval/summaries/operational.json)):
+### 2.5 Operational Scaling & Compact Wire-Format Profile (Phases 7 & `v0.1.2`)
+Measured first on fresh CLI child processes across `106`, `506`, and `1,006` files in the `v0.1.0` frozen engine ([`eval/summaries/operational.json`](eval/summaries/operational.json)), then re-benchmarked on `v0.1.2` across `106`, `506`, `1,006`, and `2,506` files (`n = 10` per scale) for both fresh CLI and persistent stdio MCP sessions ([`eval/summaries/operational-v012.json`](eval/summaries/operational-v012.json)):
 
-| Operation | Target Budget | 106 Files | 506 Files | 1,006 Files | Target Met? |
+| Operation / Mode | 106 Files | 506 Files | 1,006 Files | 2,506 Files | Notes |
 | :--- | ---: | ---: | ---: | ---: | :--- |
-| **Cold `index` wall time** | `<= 30,000 ms` | 1,568 ms | 1,733 ms | 2,424 ms | **Yes** (all scales) |
-| **Warm `context` (estimate) `p95`** | `<= 2,000 ms` | 1,387 ms | 1,599 ms | 1,982 ms | **Yes** (all scales) |
-| **Warm `context` (`o200k_base`) `p95`** | `<= 2,000 ms` | 1,964 ms | 2,078 ms | 2,488 ms | **106 only** (506/1,006 miss due to ~450 ms per-process `js-tiktoken` load + double worktree hash) |
-| **Warm `expand` `p95`** | `<= 2,000 ms` | 916 ms | 964 ms | 1,089 ms | **Yes** (all scales) |
-| **Ordinary `check` `p95`** | `<= 5,000 ms` | 2,216 ms | 2,499 ms | 2,996 ms | **Yes** (all scales) |
+| **`v0.1.0` CLI Cold `index`** *(target `<= 30s`)* | 1,568 ms | 1,733 ms | 2,424 ms | — | Baseline frozen engine |
+| **`v0.1.2` CLI Cold `index`** | **842.9 ms** | **1,194.2 ms** | **1,774.2 ms** | **3,064.2 ms** | Full double-scan default |
+| **`v0.1.0` CLI Warm `context` (`estimate` / `o200k` `p95`)** | 1,387 / 1,964 ms | 1,599 / 2,078 ms | 1,982 / 2,488 ms | — | `o200k` missed `2s` above 106 files |
+| **`v0.1.2` CLI Warm `context` (`estimate` `p50` / `p95`)** | 604.6 / 640.5 ms | 636.6 / 676.5 ms | 723.4 / **768.7 ms** | 930.1 / 987.8 ms | Under `1s` across all 4 scales |
+| **`v0.1.2` CLI Warm `context` (`o200k_base` `p50` / `p95`)** | 1,130.0 / 1,199.6 ms | 1,159.1 / 1,194.7 ms | 1,256.5 / **1,335.3 ms** | 1,431.1 / 3,441.0 ms | **`1,006`-file `p95` `-46.3%`** (`<= 2s` met) |
+| **`v0.1.2` Persistent MCP `context` (`o200k_base` `p50` / `p95`)** | **13.7 / 16.5 ms** | **22.3 / 27.9 ms** | **30.5 / 40.2 ms** | **65.7 / 99.6 ms** | **`-98.4%` vs `v0.1.0` CLI at `1,006` files** |
+| **`v0.1.2` Persistent MCP `context` (`compact` `o200k` `p50` / `p95`)** | **12.3 / 17.5 ms** | **21.2 / 36.0 ms** | **29.1 / 35.8 ms** | **61.9 / 90.5 ms** | Persistent `IndexStore` + `git_cache` |
+| **`v0.1.0` → `v0.1.2` CLI Warm `expand` `p95`** *(MCP `v0.1.2` `p95`)* | 916 → **607.5 ms** *(12.6 ms)* | 964 → **667.8 ms** *(19.9 ms)* | 1,089 → **742.6 ms** *(32.6 ms)* | **965.0 ms** *(69.9 ms)* | Live target read + `verifyLiveFile()` |
+| **`v0.1.0` → `v0.1.2` CLI Ordinary `check` `p95`** *(target `<= 5s`)* | 2,216 → **2,022.6 ms** | 2,499 → 4,076.2 ms | 2,996 → 6,455.3 ms | 16,487.1 ms | Full untrusted worktree analysis |
+
+Across the 20 pre-fix development tasks using exact `o200k_base` tokenization ([`eval/summaries/compact-format-v012.json`](eval/summaries/compact-format-v012.json)):
+
+| Arm / Wire Format (`o200k_base`) | Source-File Hits | Labeled-Span Hits | Mean Span Recall | Mean Tokens | Mean Payload Bytes | Warm `p50` / `p95` |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Same-Span Wire Comparison (`standard` → `compact`)** | — | — | **0% recall loss** | `1,939.50` → **`1,471.65`** (**`-24.18%`**) | `5,916.1` → **`4,952.6`** (**`-963.6 B`**) | — |
+| **`standard` @ `2,000` tokens** | 14 / 20 | 11 / 20 | 45.00% | 1,939.50 | 5,916.1 | 242.3 / 953.7 ms |
+| **`compact` @ `2,000` tokens** | **15 / 20** | 11 / 20 | 45.00% | **1,647.10** | 5,595.8 | **222.1** / 960.0 ms |
+| **`compact` @ `1,500` tokens** | 14 / 20 | 11 / 20 | 45.00% | **1,438.20** (**`-25.8%`**) | 4,830.5 | 230.9 / **799.9 ms** |
 
 ---
 
-## 3. Post-Study Maintenance Fixes (`v0.1.1`)
+## 3. Maintenance Fixes & Systems Optimizations (`v0.1.1–v0.1.2`)
 
-During the post-study technical audit, five concrete defects in the `v0.1.0` frozen codebase were identified, fixed, and covered by regression tests in `v0.1.1`:
+Following the `v0.1.0` freeze ([`eval/manifests/evaluation-freeze-v1.json`](eval/manifests/evaluation-freeze-v1.json), original modified files preserved in [`eval/manifests/frozen-v1-archive/`](eval/manifests/frozen-v1-archive/)), `v0.1.1` and `v0.1.2` landed these verified fixes and optimizations (pinned by the 97-file freeze in [`eval/manifests/evaluation-freeze.json`](eval/manifests/evaluation-freeze.json)):
 
-1. **Async Test-Fixture Initialization Race ([`tests/features.test.mjs`](tests/features.test.mjs))**
-   - `fixture()` previously invoked `initialize(root)` without `await`, causing intermittent race conditions against `.ctx/config.json` and `.gitignore` creation during parallel test runs. Fixed with `await initialize(root);`.
-2. **Snapshot Case-Sensitivity Consistency in Note Selection ([`src/retrieval/index.ts`](src/retrieval/index.ts))**
-   - `context()` previously inferred `caseSensitive` from `process.platform` when calling `readNotes()`, whereas `expand()` used `observed.case_sensitive`. Unified on `observed.case_sensitive`.
-3. **Post-Ignore `missing_scope` Detection in Immutable Commits ([`src/workspace/git.ts`](src/workspace/git.ts))**
-   - `captureCommit()` previously checked whether configured `roots` existed in `regular` (before `.gitignore` and `exclude` filtering) rather than `selected` (after ignore rules). Moved the check to inspect `selected` so worktree and commit capture behave identically.
-4. **Defensive `package.json` Dependency Map Guard ([`src/analyzer/index.ts`](src/analyzer/index.ts))**
-   - `resolveImports()` previously spread `pkg?.data.dependencies` directly into `Object.assign` and looked up `allDependencies[rootName]`. Added plain-object validation (`depMap`) and `Object.hasOwn` so malformed/array `dependencies` fields cannot match `Array.prototype` or `Object.prototype` properties.
-5. **Ancestor Git Repository Ignore Isolation in Worktree Capture ([`src/workspace/snapshot.ts`](src/workspace/snapshot.ts))**
-   - `captureWorktree()` previously ran `git check-ignore` whenever `root` was inside any Git worktree, even if `root` was a non-Git subdirectory inside a parent repository's ignored directory (such as `.cache/tests/`). Added a `realpathSync(run("rev-parse", "--show-toplevel").trim()) === root` check so `git check-ignore` is only applied when `root` itself is the repository root.
-
-The original `v0.1.0` freeze manifest is preserved as [`eval/manifests/evaluation-freeze-v1.json`](eval/manifests/evaluation-freeze-v1.json) with the exact `v0.1.0` versions of the 7 modified files archived in tracked [`eval/manifests/frozen-v1-archive/`](eval/manifests/frozen-v1-archive/), while [`eval/manifests/evaluation-freeze.json`](eval/manifests/evaluation-freeze.json) pins the updated 92-file hashes for `v0.1.1`.
+1. **Async Test-Fixture Initialization Race (`v0.1.1`, [`tests/features.test.mjs`](tests/features.test.mjs)):** Awaited `initialize(root)` in `fixture()` to eliminate parallel `.ctx/config.json`/`.gitignore` creation races.
+2. **Snapshot Case-Sensitivity Consistency (`v0.1.1`, [`src/retrieval/index.ts`](src/retrieval/index.ts)):** Unified `context()` note selection on `observed.case_sensitive` matching `expand()`.
+3. **Post-Ignore `missing_scope` & Ancestor Git Isolation (`v0.1.1`, [`src/workspace/git.ts`](src/workspace/git.ts), [`src/workspace/snapshot.ts`](src/workspace/snapshot.ts)):** Checked `missing_scope` on post-ignore `selected` entries in `captureCommit()` and gated `git check-ignore` on `realpathSync(toplevel) === root`.
+4. **Defensive `package.json` Dependency Map Guard (`v0.1.1`, [`src/analyzer/index.ts`](src/analyzer/index.ts)):** Added plain-object validation (`depMap`) and `Object.hasOwn` lookup in `resolveImports()`.
+5. **Racy-Clean Stat-Gated Fast Path (`v0.1.2`, [`src/workspace/snapshot.ts`](src/workspace/snapshot.ts), [`src/store/index.ts`](src/store/index.ts), [`src/indexer.ts`](src/indexer.ts), [`src/retrieval/index.ts`](src/retrieval/index.ts)):** Stored `(mtime_ns, ctime_ns, ino)` in SQLite with automatic `ALTER TABLE` migration, skipped re-hashing unchanged files outside a 2-second racy window on warm `context()`/`expand()`, verified every emitted/expanded span against live disk bytes via `verifyLiveFile()`, and kept full double-scan hashing for explicit `ctxgate index` / `--verify-hashes` and `ctxgate check --mode required`.
+6. **Persistent MCP Store, Session `git_cache`, & Compact Wire Mode (`v0.1.2`, [`src/mcp/index.ts`](src/mcp/index.ts), [`src/contracts/index.ts`](src/contracts/index.ts), [`src/retrieval/budget.ts`](src/retrieval/budget.ts), [`src/version.ts`](src/version.ts)):** Reused a single `IndexStore` + `git_cache` across serialized MCP requests with automatic corruption recovery, unified server version (`PACKAGE_VERSION = "0.1.2"`), batched `git check-ignore` (`1,000` paths/chunk), and added opt-in `format: "compact"` (`--format compact`) hoisting `root_id`/`view_id` while accepting both reference formats in `expand`/`ctx_expand`.
+7. **Cross-Module Audit Hardening (`v0.1.2`, [`src/analyzer/index.ts`](src/analyzer/index.ts), [`src/checker/index.ts`](src/checker/index.ts), [`src/cli/index.ts`](src/cli/index.ts)):** Cached per-project `ts.ModuleResolutionCache`, hoisted ignore matcher compilation out of `excluded()`, pre-split candidate lines once, enforced non-symlink regular-file checks on `options.policy_file`, rejected out-of-range pagination cursors (`offset >= total`) as `stale_cursor`, and aligned `--budget` / `--budget-tokens` CLI flags.
 
 ---
 
@@ -143,10 +151,10 @@ Earlier exploratory runs using Codex-hosted models (`gpt-6.1-sol` and `gpt-5.6-t
 With **Node 24 LTS** (`v24.x`) and **Git** installed:
 
 ```powershell
-# 1. Full code style, TypeScript typecheck, build, and 90 unit/integration/eval tests
+# 1. Full code style, TypeScript typecheck, build, and 99 unit/integration/eval tests
 npm run check
 
-# 2. Verify the 92-file SHA-256 source/evaluation freeze
+# 2. Verify the SHA-256 source/evaluation freeze
 node eval/scripts/verify-freeze.mjs
 
 # 3. Run the deterministic offline synthetic demo (0 model calls)
@@ -157,4 +165,8 @@ node eval/scripts/portfolio-reproduce.mjs
 
 # 5. Preview the Gemini 3.5 Flash Lite (gemini-3.5-flash-lite, low reasoning) evaluation plan (0 model calls)
 node eval/scripts/phase8-gemini-run.mjs
+
+# 6. Run v0.1.2 compact wire-format & scaling benchmarks (0 model calls)
+node eval/scripts/compact-benchmark.mjs
+node eval/scripts/benchmark-v012.mjs
 ```

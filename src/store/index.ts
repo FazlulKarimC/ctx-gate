@@ -3,6 +3,7 @@ import { existsSync, lstatSync, mkdirSync, renameSync } from "node:fs";
 import { resolve, relative, isAbsolute } from "node:path";
 import { randomUUID } from "node:crypto";
 import { type SyntaxFacts } from "../analyzer/index.js";
+import { type Coverage } from "../contracts/index.js";
 
 export interface IndexMetadata {
   schema_version: 1;
@@ -13,6 +14,9 @@ export interface IndexMetadata {
   context_hash: string;
   config_hash: string;
   coverage: unknown;
+  stat_captured_ns?: string;
+  scan_coverage?: Coverage;
+  notes_isolated?: boolean;
 }
 export interface CachedFile {
   path: string;
@@ -20,10 +24,20 @@ export interface CachedFile {
   facts: SyntaxFacts | null;
   kind: string;
 }
+export interface CachedFileStat {
+  path: string;
+  content_hash: string;
+  bytes: number;
+  kind: string;
+  mtime_ns: string | null;
+  ctime_ns: string | null;
+  ino: string | null;
+}
 export class IndexStore {
   readonly db: DatabaseSync;
   readonly path: string;
   readonly recovered: boolean;
+  private closed = false;
   constructor(root: string) {
     const directory = resolve(root, ".ctx/cache");
     for (const path of [
@@ -67,7 +81,7 @@ export class IndexStore {
         }
         db.exec(`
           CREATE TABLE IF NOT EXISTS metadata(id INTEGER PRIMARY KEY CHECK(id=1),payload TEXT NOT NULL);
-          CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY,content_hash TEXT NOT NULL,bytes INTEGER NOT NULL,kind TEXT NOT NULL,facts TEXT);
+          CREATE TABLE IF NOT EXISTS files(path TEXT PRIMARY KEY,content_hash TEXT NOT NULL,bytes INTEGER NOT NULL,kind TEXT NOT NULL,facts TEXT,mtime_ns TEXT,ctime_ns TEXT,ino TEXT);
           CREATE TABLE IF NOT EXISTS symbols(path TEXT NOT NULL REFERENCES files(path) ON DELETE CASCADE,ordinal INTEGER NOT NULL,name TEXT NOT NULL,kind TEXT NOT NULL,signature TEXT NOT NULL,start_line INTEGER NOT NULL,end_line INTEGER NOT NULL,PRIMARY KEY(path,ordinal));
           CREATE TABLE IF NOT EXISTS imports(source TEXT NOT NULL REFERENCES files(path) ON DELETE CASCADE,ordinal INTEGER NOT NULL,specifier TEXT,target TEXT,kind TEXT NOT NULL,form TEXT NOT NULL,resolution TEXT NOT NULL,line INTEGER NOT NULL,detail TEXT NOT NULL,PRIMARY KEY(source,ordinal));
           CREATE INDEX IF NOT EXISTS import_targets ON imports(target);
@@ -75,6 +89,16 @@ export class IndexStore {
           CREATE INDEX IF NOT EXISTS chunk_files ON chunks(path);
           CREATE VIRTUAL TABLE IF NOT EXISTS chunk_search USING fts5(exact_identifiers,subtokens,path,signature,body);
         `);
+        const columns = new Set(
+          (
+            db.prepare("PRAGMA table_info(files)").all() as { name: string }[]
+          ).map((col) => col.name),
+        );
+        for (const column of ["mtime_ns", "ctime_ns", "ino"]) {
+          if (!columns.has(column)) {
+            db.exec(`ALTER TABLE files ADD COLUMN ${column} TEXT`);
+          }
+        }
         return db;
       } catch (error) {
         db.close();
@@ -158,6 +182,17 @@ export class IndexStore {
       }),
     );
   }
+  cachedStats(): Map<string, CachedFileStat> {
+    return new Map(
+      (
+        this.db
+          .prepare(
+            "SELECT path,content_hash,bytes,kind,mtime_ns,ctime_ns,ino FROM files",
+          )
+          .all() as unknown as CachedFileStat[]
+      ).map((row) => [row.path, row]),
+    );
+  }
   removeFile(path: string) {
     this.db
       .prepare(
@@ -185,7 +220,13 @@ export class IndexStore {
       throw error;
     }
   }
+  isOpen() {
+    return !this.closed;
+  }
   close() {
-    this.db.close();
+    if (!this.closed) {
+      this.closed = true;
+      this.db.close();
+    }
   }
 }

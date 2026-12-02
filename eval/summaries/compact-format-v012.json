@@ -1,0 +1,2833 @@
+{
+  "schema_version": 1,
+  "created_at": "2026-12-02T18:34:12.315Z",
+  "version": "0.1.2",
+  "encoding": "o200k_base",
+  "tasks": 20,
+  "same_span_envelope_savings": {
+    "mean_standard_tokens": 1939.5,
+    "mean_compact_tokens": 1471.65,
+    "mean_tokens_saved": 467.85,
+    "mean_token_reduction_pct": 24.18,
+    "mean_standard_bytes": 5916.1,
+    "mean_compact_bytes": 4952.55,
+    "mean_bytes_saved": 963.55
+  },
+  "arms": {
+    "standard_2000": {
+      "n": 20,
+      "source_file_hits": 14,
+      "source_span_hits": 11,
+      "mean_span_recall": 0.45,
+      "mean_labeled_line_recall": 0.2379,
+      "mean_tokens": 1939.5,
+      "mean_bytes": 5916.1,
+      "warm_p50_ms": 242.3,
+      "warm_p95_ms": 953.74
+    },
+    "compact_2000": {
+      "n": 20,
+      "source_file_hits": 15,
+      "source_span_hits": 11,
+      "mean_span_recall": 0.45,
+      "mean_labeled_line_recall": 0.2379,
+      "mean_tokens": 1647.1,
+      "mean_bytes": 5595.8,
+      "warm_p50_ms": 222.06,
+      "warm_p95_ms": 960.04
+    },
+    "compact_1500": {
+      "n": 20,
+      "source_file_hits": 14,
+      "source_span_hits": 11,
+      "mean_span_recall": 0.45,
+      "mean_labeled_line_recall": 0.2379,
+      "mean_tokens": 1438.2,
+      "mean_bytes": 4830.45,
+      "warm_p50_ms": 230.86,
+      "warm_p95_ms": 799.86
+    }
+  },
+  "rows": [
+    {
+      "id": "picomatch-d01",
+      "repository": "picomatch",
+      "item_count": 4,
+      "same_span": {
+        "standard_tokens": 1977,
+        "compact_tokens": 1603,
+        "token_saved": 374,
+        "token_saved_pct": 18.92,
+        "standard_bytes": 6347,
+        "compact_bytes": 5581,
+        "bytes_saved": 766
+      },
+      "standard_2000": {
+        "elapsed_ms": 1009.08,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1977,
+        "bytes": 6347,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 263,
+            "end_line": 279
+          },
+          {
+            "path": "README.md",
+            "start_line": 495,
+            "end_line": 511
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 110,
+            "end_line": 118
+          },
+          {
+            "path": "README.md",
+            "start_line": 347,
+            "end_line": 347
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 960.04,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1931,
+        "bytes": 6876,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 263,
+            "end_line": 279
+          },
+          {
+            "path": "README.md",
+            "start_line": 495,
+            "end_line": 511
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 106,
+            "end_line": 122
+          },
+          {
+            "path": "README.md",
+            "start_line": 347,
+            "end_line": 347
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 790.05,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1481,
+        "bytes": 5209,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 263,
+            "end_line": 279
+          },
+          {
+            "path": "README.md",
+            "start_line": 495,
+            "end_line": 511
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 110,
+            "end_line": 118
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d02",
+      "repository": "picomatch",
+      "item_count": 4,
+      "same_span": {
+        "standard_tokens": 1954,
+        "compact_tokens": 1596,
+        "token_saved": 358,
+        "token_saved_pct": 18.32,
+        "standard_bytes": 6697,
+        "compact_bytes": 5931,
+        "bytes_saved": 766
+      },
+      "standard_2000": {
+        "elapsed_ms": 923.43,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.25,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1954,
+        "bytes": 6697,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 721,
+            "end_line": 736
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 55,
+            "end_line": 71
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 330,
+            "end_line": 334
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 921.34,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.25,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1990,
+        "bytes": 7492,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 721,
+            "end_line": 736
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 55,
+            "end_line": 71
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 324,
+            "end_line": 340
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 761.67,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.25,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1426,
+        "bytes": 5185,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 721,
+            "end_line": 736
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 55,
+            "end_line": 71
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 332,
+            "end_line": 332
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d03",
+      "repository": "picomatch",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1872,
+        "compact_tokens": 1286,
+        "token_saved": 586,
+        "token_saved_pct": 31.3,
+        "standard_bytes": 5276,
+        "compact_bytes": 4095,
+        "bytes_saved": 1181
+      },
+      "standard_2000": {
+        "elapsed_ms": 174.26,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.13821138211382114,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1872,
+        "bytes": 5276,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 170,
+            "end_line": 186
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "README.md",
+            "start_line": 339,
+            "end_line": 339
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 153.97,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.13821138211382114,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1951,
+        "bytes": 6759,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 170,
+            "end_line": 186
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "README.md",
+            "start_line": 331,
+            "end_line": 347
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 154.39,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.13821138211382114,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1430,
+        "bytes": 4660,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 170,
+            "end_line": 186
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "README.md",
+            "start_line": 337,
+            "end_line": 341
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d04",
+      "repository": "picomatch",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1878,
+        "compact_tokens": 1310,
+        "token_saved": 568,
+        "token_saved_pct": 30.24,
+        "standard_bytes": 5174,
+        "compact_bytes": 3971,
+        "bytes_saved": 1203
+      },
+      "standard_2000": {
+        "elapsed_ms": 164.12,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5555555555555556,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1878,
+        "bytes": 5174,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 376,
+            "end_line": 392
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/bash.js",
+            "start_line": 481,
+            "end_line": 489
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 164.65,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5555555555555556,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1310,
+        "bytes": 3971,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 376,
+            "end_line": 392
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/bash.js",
+            "start_line": 481,
+            "end_line": 489
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 164.12,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5555555555555556,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1310,
+        "bytes": 3971,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/scan.js",
+            "start_line": 376,
+            "end_line": 392
+          },
+          {
+            "path": "lib/scan.js",
+            "start_line": 41,
+            "end_line": 57
+          },
+          {
+            "path": "bench/glob-parent.js",
+            "start_line": 1,
+            "end_line": 15
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/api.scan.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/bash.js",
+            "start_line": 481,
+            "end_line": 489
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d05",
+      "repository": "picomatch",
+      "item_count": 3,
+      "same_span": {
+        "standard_tokens": 1940,
+        "compact_tokens": 1666,
+        "token_saved": 274,
+        "token_saved_pct": 14.12,
+        "standard_bytes": 6882,
+        "compact_bytes": 6289,
+        "bytes_saved": 593
+      },
+      "standard_2000": {
+        "elapsed_ms": 898.57,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1940,
+        "bytes": 6882,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 330,
+            "end_line": 346
+          },
+          {
+            "path": "README.md",
+            "start_line": 195,
+            "end_line": 199
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 935.18,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.25,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1986,
+        "bytes": 7266,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 330,
+            "end_line": 346
+          },
+          {
+            "path": "README.md",
+            "start_line": 189,
+            "end_line": 205
+          },
+          {
+            "path": "lib/picomatch.js",
+            "start_line": 108,
+            "end_line": 116
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 799.86,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1487,
+        "bytes": 5604,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": ".verb.md",
+            "start_line": 91,
+            "end_line": 107
+          },
+          {
+            "path": "README.md",
+            "start_line": 334,
+            "end_line": 342
+          },
+          {
+            "path": "README.md",
+            "start_line": 193,
+            "end_line": 201
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d06",
+      "repository": "picomatch",
+      "item_count": 3,
+      "same_span": {
+        "standard_tokens": 1982,
+        "compact_tokens": 1702,
+        "token_saved": 280,
+        "token_saved_pct": 14.13,
+        "standard_bytes": 7078,
+        "compact_bytes": 6485,
+        "bytes_saved": 593
+      },
+      "standard_2000": {
+        "elapsed_ms": 893.21,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1982,
+        "bytes": 7078,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 324,
+            "end_line": 340
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 96,
+            "end_line": 112
+          },
+          {
+            "path": "CHANGELOG.md",
+            "start_line": 71,
+            "end_line": 71
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 937.17,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1987,
+        "bytes": 7341,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 324,
+            "end_line": 340
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 96,
+            "end_line": 112
+          },
+          {
+            "path": "CHANGELOG.md",
+            "start_line": 63,
+            "end_line": 79
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 367,
+            "end_line": 367
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 869.02,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1481,
+        "bytes": 5577,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 324,
+            "end_line": 340
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 100,
+            "end_line": 108
+          },
+          {
+            "path": "CHANGELOG.md",
+            "start_line": 69,
+            "end_line": 73
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d07",
+      "repository": "picomatch",
+      "item_count": 3,
+      "same_span": {
+        "standard_tokens": 1964,
+        "compact_tokens": 1684,
+        "token_saved": 280,
+        "token_saved_pct": 14.26,
+        "standard_bytes": 6822,
+        "compact_bytes": 6229,
+        "bytes_saved": 593
+      },
+      "standard_2000": {
+        "elapsed_ms": 953.74,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 3,
+        "no_match": false,
+        "budget_count": 1964,
+        "bytes": 6822,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 89,
+            "end_line": 105
+          },
+          {
+            "path": "test/extglobs.js",
+            "start_line": 54,
+            "end_line": 62
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 963.88,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.25,
+        "item_count": 4,
+        "no_match": false,
+        "budget_count": 1983,
+        "bytes": 7101,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 89,
+            "end_line": 105
+          },
+          {
+            "path": "test/extglobs.js",
+            "start_line": 50,
+            "end_line": 66
+          },
+          {
+            "path": "examples/extglob-negated.js",
+            "start_line": 5,
+            "end_line": 16
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 782.22,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 2,
+        "no_match": false,
+        "budget_count": 1467,
+        "bytes": 5585,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "README.md",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 89,
+            "end_line": 105
+          }
+        ]
+      }
+    },
+    {
+      "id": "picomatch-d08",
+      "repository": "picomatch",
+      "item_count": 5,
+      "same_span": {
+        "standard_tokens": 1893,
+        "compact_tokens": 1436,
+        "token_saved": 457,
+        "token_saved_pct": 24.14,
+        "standard_bytes": 5755,
+        "compact_bytes": 4816,
+        "bytes_saved": 939
+      },
+      "standard_2000": {
+        "elapsed_ms": 878.78,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.3076923076923077,
+        "labeled_useful_file_precision": 0.4,
+        "item_count": 5,
+        "no_match": false,
+        "budget_count": 1893,
+        "bytes": 5755,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 200,
+            "end_line": 216
+          },
+          {
+            "path": "lib/parse.js",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "README.md",
+            "start_line": 471,
+            "end_line": 480
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 277,
+            "end_line": 293
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 101,
+            "end_line": 101
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 132.51,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.3076923076923077,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1971,
+        "bytes": 6829,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 200,
+            "end_line": 216
+          },
+          {
+            "path": "lib/parse.js",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "README.md",
+            "start_line": 471,
+            "end_line": 480
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 277,
+            "end_line": 293
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 97,
+            "end_line": 105
+          },
+          {
+            "path": "README.md",
+            "start_line": 372,
+            "end_line": 388
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 747.77,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.3076923076923077,
+        "labeled_useful_file_precision": 0.4,
+        "item_count": 5,
+        "no_match": false,
+        "budget_count": 1436,
+        "bytes": 4816,
+        "coverage_complete": true,
+        "selected_spans": [
+          {
+            "path": "lib/parse.js",
+            "start_line": 200,
+            "end_line": 216
+          },
+          {
+            "path": "lib/parse.js",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "README.md",
+            "start_line": 471,
+            "end_line": 480
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 277,
+            "end_line": 293
+          },
+          {
+            "path": ".verb.md",
+            "start_line": 101,
+            "end_line": 101
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d01",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1943,
+        "compact_tokens": 1403,
+        "token_saved": 540,
+        "token_saved_pct": 27.79,
+        "standard_bytes": 5565,
+        "compact_bytes": 4507,
+        "bytes_saved": 1058
+      },
+      "standard_2000": {
+        "elapsed_ms": 97.57,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5789473684210527,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1943,
+        "bytes": 5565,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/app.test.ts",
+            "start_line": 146,
+            "end_line": 160
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 161,
+            "end_line": 173
+          },
+          {
+            "path": "README.md",
+            "start_line": 161,
+            "end_line": 176
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 161,
+            "end_line": 171
+          },
+          {
+            "path": "README.md",
+            "start_line": 72,
+            "end_line": 80
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 101,
+            "end_line": 117
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 93.43,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5789473684210527,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1403,
+        "bytes": 4507,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/app.test.ts",
+            "start_line": 146,
+            "end_line": 160
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 161,
+            "end_line": 173
+          },
+          {
+            "path": "README.md",
+            "start_line": 161,
+            "end_line": 176
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 161,
+            "end_line": 171
+          },
+          {
+            "path": "README.md",
+            "start_line": 72,
+            "end_line": 80
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 101,
+            "end_line": 117
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 96.08,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.5789473684210527,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1403,
+        "bytes": 4507,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/app.test.ts",
+            "start_line": 146,
+            "end_line": 160
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 161,
+            "end_line": 173
+          },
+          {
+            "path": "README.md",
+            "start_line": 161,
+            "end_line": 176
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 161,
+            "end_line": 171
+          },
+          {
+            "path": "README.md",
+            "start_line": 72,
+            "end_line": 80
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 101,
+            "end_line": 117
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d02",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1989,
+        "compact_tokens": 1479,
+        "token_saved": 510,
+        "token_saved_pct": 25.64,
+        "standard_bytes": 5785,
+        "compact_bytes": 4727,
+        "bytes_saved": 1058
+      },
+      "standard_2000": {
+        "elapsed_ms": 104.35,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.8285714285714286,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1989,
+        "bytes": 5785,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 185,
+            "end_line": 201
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 81,
+            "end_line": 95
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 60,
+            "end_line": 76
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 137,
+            "end_line": 153
+          },
+          {
+            "path": "README.md",
+            "start_line": 212,
+            "end_line": 220
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 105.32,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.8285714285714286,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1503,
+        "bytes": 4804,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 185,
+            "end_line": 201
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 81,
+            "end_line": 95
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 60,
+            "end_line": 76
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 137,
+            "end_line": 153
+          },
+          {
+            "path": "README.md",
+            "start_line": 208,
+            "end_line": 220
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 107.01,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.8285714285714286,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1479,
+        "bytes": 4727,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 185,
+            "end_line": 201
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 81,
+            "end_line": 95
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 60,
+            "end_line": 76
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 137,
+            "end_line": 153
+          },
+          {
+            "path": "README.md",
+            "start_line": 212,
+            "end_line": 220
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d03",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1992,
+        "compact_tokens": 1446,
+        "token_saved": 546,
+        "token_saved_pct": 27.41,
+        "standard_bytes": 5573,
+        "compact_bytes": 4514,
+        "bytes_saved": 1059
+      },
+      "standard_2000": {
+        "elapsed_ms": 100.67,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.48,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1992,
+        "bytes": 5573,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 415,
+            "end_line": 431
+          },
+          {
+            "path": "README.md",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 377,
+            "end_line": 393
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 326,
+            "end_line": 342
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 92,
+            "end_line": 108
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 100.06,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.48,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1446,
+        "bytes": 4514,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 415,
+            "end_line": 431
+          },
+          {
+            "path": "README.md",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 377,
+            "end_line": 393
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 326,
+            "end_line": 342
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 92,
+            "end_line": 108
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 105.96,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.48,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1446,
+        "bytes": 4514,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 415,
+            "end_line": 431
+          },
+          {
+            "path": "README.md",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 377,
+            "end_line": 393
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 326,
+            "end_line": 342
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 92,
+            "end_line": 108
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d04",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1998,
+        "compact_tokens": 1488,
+        "token_saved": 510,
+        "token_saved_pct": 25.53,
+        "standard_bytes": 5743,
+        "compact_bytes": 4707,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 105.75,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1998,
+        "bytes": 5743,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 163,
+            "end_line": 179
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 292,
+            "end_line": 308
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 9,
+            "end_line": 25
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 83,
+            "end_line": 99
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 110,
+            "end_line": 126
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 104.08,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1488,
+        "bytes": 4707,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 163,
+            "end_line": 179
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 292,
+            "end_line": 308
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 9,
+            "end_line": 25
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 83,
+            "end_line": 99
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 110,
+            "end_line": 126
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 97.59,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1488,
+        "bytes": 4707,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 163,
+            "end_line": 179
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 292,
+            "end_line": 308
+          },
+          {
+            "path": "src/app.ts",
+            "start_line": 9,
+            "end_line": 25
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 83,
+            "end_line": 99
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 361,
+            "end_line": 377
+          },
+          {
+            "path": "src/app.test.ts",
+            "start_line": 110,
+            "end_line": 126
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d05",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1920,
+        "compact_tokens": 1434,
+        "token_saved": 486,
+        "token_saved_pct": 25.31,
+        "standard_bytes": 5800,
+        "compact_bytes": 4764,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 99.02,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.29310344827586204,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1920,
+        "bytes": 5800,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 189,
+            "end_line": 205
+          },
+          {
+            "path": "README.md",
+            "start_line": 121,
+            "end_line": 137
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "start_line": 5,
+            "end_line": 21
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 92
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 92.48,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.29310344827586204,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1434,
+        "bytes": 4764,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 189,
+            "end_line": 205
+          },
+          {
+            "path": "README.md",
+            "start_line": 121,
+            "end_line": 137
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "start_line": 5,
+            "end_line": 21
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 92
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 92.67,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.29310344827586204,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1434,
+        "bytes": 4764,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.ts",
+            "start_line": 300,
+            "end_line": 316
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 167,
+            "end_line": 183
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 189,
+            "end_line": 205
+          },
+          {
+            "path": "README.md",
+            "start_line": 121,
+            "end_line": 137
+          },
+          {
+            "path": "CONTRIBUTING.md",
+            "start_line": 5,
+            "end_line": 21
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 92
+          }
+        ]
+      }
+    },
+    {
+      "id": "json-server-d06",
+      "repository": "json-server",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1903,
+        "compact_tokens": 1381,
+        "token_saved": 522,
+        "token_saved_pct": 27.43,
+        "standard_bytes": 5275,
+        "compact_bytes": 4239,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 97.09,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.23076923076923078,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1903,
+        "bytes": 5275,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.test.ts",
+            "start_line": 57,
+            "end_line": 73
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 275,
+            "end_line": 291
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 89
+          },
+          {
+            "path": "README.md",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 90,
+            "end_line": 106
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 310,
+            "end_line": 320
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 93.31,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.23076923076923078,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1381,
+        "bytes": 4239,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.test.ts",
+            "start_line": 57,
+            "end_line": 73
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 275,
+            "end_line": 291
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 89
+          },
+          {
+            "path": "README.md",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 90,
+            "end_line": 106
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 310,
+            "end_line": 320
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 91.23,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.23076923076923078,
+        "labeled_useful_file_precision": 0.6666666666666666,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1381,
+        "bytes": 4239,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "src/service.test.ts",
+            "start_line": 57,
+            "end_line": 73
+          },
+          {
+            "path": "src/service.test.ts",
+            "start_line": 275,
+            "end_line": 291
+          },
+          {
+            "path": "src/bin.ts",
+            "start_line": 81,
+            "end_line": 89
+          },
+          {
+            "path": "README.md",
+            "start_line": 118,
+            "end_line": 134
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 90,
+            "end_line": 106
+          },
+          {
+            "path": "src/service.ts",
+            "start_line": 310,
+            "end_line": 320
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d01",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1905,
+        "compact_tokens": 1419,
+        "token_saved": 486,
+        "token_saved_pct": 25.51,
+        "standard_bytes": 5532,
+        "compact_bytes": 4496,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 229.4,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.6,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1905,
+        "bytes": 5532,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/decorate.js",
+            "start_line": 28,
+            "end_line": 44
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 531,
+            "end_line": 547
+          },
+          {
+            "path": "test/internals/decorator.test.js",
+            "start_line": 135,
+            "end_line": 151
+          },
+          {
+            "path": "docs/Reference/Decorators.md",
+            "start_line": 344,
+            "end_line": 360
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 419,
+            "end_line": 435
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 221,
+            "end_line": 237
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 222.06,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.6,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1419,
+        "bytes": 4496,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/decorate.js",
+            "start_line": 28,
+            "end_line": 44
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 531,
+            "end_line": 547
+          },
+          {
+            "path": "test/internals/decorator.test.js",
+            "start_line": 135,
+            "end_line": 151
+          },
+          {
+            "path": "docs/Reference/Decorators.md",
+            "start_line": 344,
+            "end_line": 360
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 419,
+            "end_line": 435
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 221,
+            "end_line": 237
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 224.15,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.6,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1419,
+        "bytes": 4496,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/decorate.js",
+            "start_line": 28,
+            "end_line": 44
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 531,
+            "end_line": 547
+          },
+          {
+            "path": "test/internals/decorator.test.js",
+            "start_line": 135,
+            "end_line": 151
+          },
+          {
+            "path": "docs/Reference/Decorators.md",
+            "start_line": 344,
+            "end_line": 360
+          },
+          {
+            "path": "test/decorator.test.js",
+            "start_line": 419,
+            "end_line": 435
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 221,
+            "end_line": 237
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d02",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 2000,
+        "compact_tokens": 1442,
+        "token_saved": 558,
+        "token_saved_pct": 27.9,
+        "standard_bytes": 5969,
+        "compact_bytes": 4933,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 336.73,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.30952380952380953,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 2000,
+        "bytes": 5969,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/reply.js",
+            "start_line": 341,
+            "end_line": 357
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 574,
+            "end_line": 590
+          },
+          {
+            "path": "lib/error-handler.js",
+            "start_line": 126,
+            "end_line": 142
+          },
+          {
+            "path": "docs/Reference/Server.md",
+            "start_line": 1986,
+            "end_line": 2000
+          },
+          {
+            "path": "docs/Reference/Errors.md",
+            "start_line": 261,
+            "end_line": 277
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 57,
+            "end_line": 57
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 227.76,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.30952380952380953,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1577,
+        "bytes": 5345,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/reply.js",
+            "start_line": 341,
+            "end_line": 357
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 574,
+            "end_line": 590
+          },
+          {
+            "path": "lib/error-handler.js",
+            "start_line": 126,
+            "end_line": 142
+          },
+          {
+            "path": "docs/Reference/Server.md",
+            "start_line": 1986,
+            "end_line": 2000
+          },
+          {
+            "path": "docs/Reference/Errors.md",
+            "start_line": 261,
+            "end_line": 277
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 379,
+            "end_line": 395
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 230.86,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 0.5,
+        "labeled_source_line_recall": 0.30952380952380953,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1499,
+        "bytes": 5100,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "lib/reply.js",
+            "start_line": 341,
+            "end_line": 357
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 574,
+            "end_line": 590
+          },
+          {
+            "path": "lib/error-handler.js",
+            "start_line": 126,
+            "end_line": 142
+          },
+          {
+            "path": "docs/Reference/Server.md",
+            "start_line": 1986,
+            "end_line": 2000
+          },
+          {
+            "path": "docs/Reference/Errors.md",
+            "start_line": 261,
+            "end_line": 277
+          },
+          {
+            "path": "lib/errors.js",
+            "start_line": 383,
+            "end_line": 391
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d03",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1968,
+        "compact_tokens": 1452,
+        "token_saved": 516,
+        "token_saved_pct": 26.22,
+        "standard_bytes": 5749,
+        "compact_bytes": 4713,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 262.39,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.4358974358974359,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1968,
+        "bytes": 5749,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/versioned-routes.test.js",
+            "start_line": 548,
+            "end_line": 560
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 1394,
+            "end_line": 1410
+          },
+          {
+            "path": "docs/Reference/Reply.md",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "lib/reply.js",
+            "start_line": 270,
+            "end_line": 286
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 984,
+            "end_line": 1000
+          },
+          {
+            "path": "lib/schema-controller.js",
+            "start_line": 102,
+            "end_line": 102
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 234.23,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.4358974358974359,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1615,
+        "bytes": 5437,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/versioned-routes.test.js",
+            "start_line": 548,
+            "end_line": 560
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 1394,
+            "end_line": 1410
+          },
+          {
+            "path": "docs/Reference/Reply.md",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "lib/reply.js",
+            "start_line": 270,
+            "end_line": 286
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 984,
+            "end_line": 1000
+          },
+          {
+            "path": "lib/schema-controller.js",
+            "start_line": 94,
+            "end_line": 110
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 243.45,
+        "source_file_hit": true,
+        "source_span_hit": true,
+        "source_span_recall": 1,
+        "labeled_source_line_recall": 0.4358974358974359,
+        "labeled_useful_file_precision": 0.5,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1491,
+        "bytes": 4894,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/versioned-routes.test.js",
+            "start_line": 548,
+            "end_line": 560
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 1394,
+            "end_line": 1410
+          },
+          {
+            "path": "docs/Reference/Reply.md",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "lib/reply.js",
+            "start_line": 270,
+            "end_line": 286
+          },
+          {
+            "path": "test/internals/reply.test.js",
+            "start_line": 984,
+            "end_line": 1000
+          },
+          {
+            "path": "lib/schema-controller.js",
+            "start_line": 100,
+            "end_line": 104
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d04",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1785,
+        "compact_tokens": 1251,
+        "token_saved": 534,
+        "token_saved_pct": 29.92,
+        "standard_bytes": 5132,
+        "compact_bytes": 3958,
+        "bytes_saved": 1174
+      },
+      "standard_2000": {
+        "elapsed_ms": 242.3,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1785,
+        "bytes": 5132,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "fastify.js",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "lib/server.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/close.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/connection-timeout.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/custom-http-server.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/http-methods/custom-http-methods.test.js",
+            "start_line": 1,
+            "end_line": 11
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 236.61,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1251,
+        "bytes": 3958,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "fastify.js",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "lib/server.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/close.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/connection-timeout.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/custom-http-server.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/http-methods/custom-http-methods.test.js",
+            "start_line": 1,
+            "end_line": 11
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 239.61,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1251,
+        "bytes": 3958,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "fastify.js",
+            "start_line": 1,
+            "end_line": 14
+          },
+          {
+            "path": "lib/server.js",
+            "start_line": 1,
+            "end_line": 11
+          },
+          {
+            "path": "test/close.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/connection-timeout.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/custom-http-server.test.js",
+            "start_line": 1,
+            "end_line": 12
+          },
+          {
+            "path": "test/http-methods/custom-http-methods.test.js",
+            "start_line": 1,
+            "end_line": 11
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d05",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1949,
+        "compact_tokens": 1457,
+        "token_saved": 492,
+        "token_saved_pct": 25.24,
+        "standard_bytes": 6310,
+        "compact_bytes": 5274,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 268.84,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1949,
+        "bytes": 6310,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/schema-special-usage.test.js",
+            "start_line": 700,
+            "end_line": 716
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 870,
+            "end_line": 880
+          },
+          {
+            "path": "lib/validation.js",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "test/schema-examples.test.js",
+            "start_line": 291,
+            "end_line": 307
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 530,
+            "end_line": 546
+          },
+          {
+            "path": "docs/Reference/Routes.md",
+            "start_line": 334,
+            "end_line": 334
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 251.98,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1671,
+        "bytes": 6163,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/schema-special-usage.test.js",
+            "start_line": 700,
+            "end_line": 716
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 870,
+            "end_line": 880
+          },
+          {
+            "path": "lib/validation.js",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "test/schema-examples.test.js",
+            "start_line": 291,
+            "end_line": 307
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 530,
+            "end_line": 546
+          },
+          {
+            "path": "docs/Reference/Routes.md",
+            "start_line": 326,
+            "end_line": 342
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 253.28,
+        "source_file_hit": true,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1457,
+        "bytes": 5274,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/schema-special-usage.test.js",
+            "start_line": 700,
+            "end_line": 716
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 870,
+            "end_line": 880
+          },
+          {
+            "path": "lib/validation.js",
+            "start_line": 184,
+            "end_line": 200
+          },
+          {
+            "path": "test/schema-examples.test.js",
+            "start_line": 291,
+            "end_line": 307
+          },
+          {
+            "path": "docs/Reference/Validation-and-Serialization.md",
+            "start_line": 530,
+            "end_line": 546
+          },
+          {
+            "path": "docs/Reference/Routes.md",
+            "start_line": 334,
+            "end_line": 334
+          }
+        ]
+      }
+    },
+    {
+      "id": "fastify-d06",
+      "repository": "fastify",
+      "item_count": 6,
+      "same_span": {
+        "standard_tokens": 1978,
+        "compact_tokens": 1498,
+        "token_saved": 480,
+        "token_saved_pct": 24.27,
+        "standard_bytes": 5858,
+        "compact_bytes": 4822,
+        "bytes_saved": 1036
+      },
+      "standard_2000": {
+        "elapsed_ms": 246.6,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1978,
+        "bytes": 5858,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/body-limit.test.js",
+            "start_line": 39,
+            "end_line": 55
+          },
+          {
+            "path": "test/custom-parser.0.test.js",
+            "start_line": 623,
+            "end_line": 639
+          },
+          {
+            "path": "test/custom-parser.1.test.js",
+            "start_line": 96,
+            "end_line": 112
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 784,
+            "end_line": 800
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1712,
+            "end_line": 1728
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1831,
+            "end_line": 1835
+          }
+        ]
+      },
+      "compact_2000": {
+        "elapsed_ms": 227.29,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1645,
+        "bytes": 5347,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/body-limit.test.js",
+            "start_line": 39,
+            "end_line": 55
+          },
+          {
+            "path": "test/custom-parser.0.test.js",
+            "start_line": 623,
+            "end_line": 639
+          },
+          {
+            "path": "test/custom-parser.1.test.js",
+            "start_line": 96,
+            "end_line": 112
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 784,
+            "end_line": 800
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1712,
+            "end_line": 1728
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1825,
+            "end_line": 1840
+          }
+        ]
+      },
+      "compact_1500": {
+        "elapsed_ms": 245.47,
+        "source_file_hit": false,
+        "source_span_hit": false,
+        "source_span_recall": 0,
+        "labeled_source_line_recall": 0,
+        "labeled_useful_file_precision": 0.3333333333333333,
+        "item_count": 6,
+        "no_match": false,
+        "budget_count": 1498,
+        "bytes": 4822,
+        "coverage_complete": false,
+        "selected_spans": [
+          {
+            "path": "test/body-limit.test.js",
+            "start_line": 39,
+            "end_line": 55
+          },
+          {
+            "path": "test/custom-parser.0.test.js",
+            "start_line": 623,
+            "end_line": 639
+          },
+          {
+            "path": "test/custom-parser.1.test.js",
+            "start_line": 96,
+            "end_line": 112
+          },
+          {
+            "path": "test/reply-error.test.js",
+            "start_line": 784,
+            "end_line": 800
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1712,
+            "end_line": 1728
+          },
+          {
+            "path": "test/schema-feature.test.js",
+            "start_line": 1831,
+            "end_line": 1835
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -2,20 +2,33 @@ import { realpathSync, existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { type DatabaseSync } from "node:sqlite";
 import {
-  ReferenceSchema,
+  ExpandReferenceInputSchema,
   ContextResultSchema,
   ExpandResultSchema,
+  CompactContextResultSchema,
+  CompactExpandResultSchema,
   type Coverage,
   type EvidenceItem,
   type EvidenceReference,
   type ContextResult,
   type ExpandResult,
+  type CompactEvidenceItem,
+  type CompactReference,
+  type CompactCoverage,
+  type CompactContextResult,
+  type CompactExpandResult,
+  type AnyContextResult,
+  type AnyExpandResult,
+  type ResponseFormat,
 } from "../contracts/index.js";
 import { refreshIndexSnapshot } from "../indexer.js";
 import { IndexStore } from "../store/index.js";
 import {
   captureWorktree,
   digest,
+  verifyLiveFile,
+  type CaptureOptions,
+  type GitIgnoreCache,
   type ScanLimits,
 } from "../workspace/snapshot.js";
 import {
@@ -60,6 +73,10 @@ export interface ExpandOptions extends ContextOptions {
   before?: number;
   after?: number;
 }
+export interface RetrievalSession {
+  store?: IndexStore;
+  git_cache?: GitIgnoreCache;
+}
 export interface Candidate {
   path: string;
   content_hash: string;
@@ -68,6 +85,7 @@ export interface Candidate {
   end_line: number;
   file_end: number;
   text: string;
+  _lines?: string[];
   tier: number;
   rank: number;
   reason: string;
@@ -111,6 +129,24 @@ const makeReference = (
   start_line: start,
   end_line: end,
 });
+const toCompactRef = (ref: EvidenceReference): CompactReference => ({
+  path: ref.path,
+  content_hash: ref.content_hash,
+  start_line: ref.start_line,
+  end_line: ref.end_line,
+});
+const toCompactItem = (item: EvidenceItem): CompactEvidenceItem => ({
+  reference: toCompactRef(item.reference),
+  kind: item.kind,
+  reason: item.reason,
+  excerpt: item.excerpt,
+  ...(item.omitted_before ? { omitted_before: true as const } : {}),
+  ...(item.omitted_after ? { omitted_after: true as const } : {}),
+  ...(item.relationship ? { relationship: item.relationship } : {}),
+  ...(item.note ? { note: item.note } : {}),
+});
+const linesOf = (candidate: Candidate) =>
+  (candidate._lines ??= candidate.text.split("\n"));
 const kindFor = (candidate: Candidate): EvidenceItem["kind"] =>
   candidate.kind === "documentation"
     ? "documentation"
@@ -211,8 +247,9 @@ function focusFor(candidate: Candidate, query: Query): number {
   if (candidate.focus) return candidate.focus;
   let best = 0,
     score = -1;
-  candidate.text.split("\n").forEach((line, index) => {
-    const text = line.toLowerCase();
+  const lines = linesOf(candidate);
+  for (let index = 0; index < lines.length; index++) {
+    const text = lines[index]!.toLowerCase();
     const value =
       query.terms.reduce((n, term) => n + (text.includes(term) ? 1 : 0), 0) +
       query.phrases.reduce(
@@ -223,7 +260,7 @@ function focusFor(candidate: Candidate, query: Query): number {
       score = value;
       best = index;
     }
-  });
+  }
   return candidate.start_line + best;
 }
 function itemFor(
@@ -247,8 +284,7 @@ function itemFor(
     ),
     kind: kindFor(candidate),
     reason: candidate.reason,
-    excerpt: candidate.text
-      .split("\n")
+    excerpt: linesOf(candidate)
       .slice(start - candidate.start_line, end - candidate.start_line + 1)
       .join("\n"),
     omitted_before: start > 1,
@@ -256,7 +292,7 @@ function itemFor(
     ...(candidate.relationship ? { relationship: candidate.relationship } : {}),
   };
 }
-function fitBase<T extends ContextResult | ExpandResult>(
+function fitBase<T extends AnyContextResult | AnyExpandResult>(
   result: T,
   counter: Counter,
 ) {
@@ -265,24 +301,31 @@ function fitBase<T extends ContextResult | ExpandResult>(
       "Budget is too small for required response metadata; increase the allowance",
     );
 }
-function finish<T extends ContextResult | ExpandResult>(
+function finish<T extends AnyContextResult | AnyExpandResult>(
   result: T,
   counter: Counter,
 ): T {
   fitBase(result, counter);
-  if (result.operation === "context") ContextResultSchema.parse(result);
-  else ExpandResultSchema.parse(result);
+  const compact = "format" in result && result.format === "compact";
+  if (result.operation === "context") {
+    if (compact) CompactContextResultSchema.parse(result);
+    else ContextResultSchema.parse(result);
+  } else {
+    if (compact) CompactExpandResultSchema.parse(result);
+    else ExpandResultSchema.parse(result);
+  }
   return result;
 }
 
-function packResult(
-  result: ContextResult,
+function packResult<T extends AnyContextResult>(
+  result: T,
   ranked: Candidate[],
   query: Query,
   counter: Counter,
   variant: LexicalVariant = "v1",
-): ContextResult {
+): T {
   fitBase(result, counter);
+  const compact = "format" in result && result.format === "compact";
   const perFile = new Map<string, number>();
   let omitted = false;
   let attempted = 0;
@@ -304,7 +347,7 @@ function packResult(
     for (const radius of candidate.atomic
       ? [0]
       : [LEXICAL_DEFAULTS.excerpt_radius, 4, 2, 0]) {
-      const item = itemFor(
+      const stdItem = itemFor(
         candidate,
         result.root_id,
         result.view_id,
@@ -312,25 +355,28 @@ function packResult(
         radius,
       );
       if (variant === "v2") {
-        const span = item.reference.start_line + ":" + item.reference.end_line;
+        const span =
+          stdItem.reference.start_line + ":" + stdItem.reference.end_line;
         if (attemptedSpans.has(span)) continue;
         attemptedSpans.add(span);
       }
       if (
         result.items.some(
           (previous) =>
-            previous.reference.path === item.reference.path &&
-            previous.reference.start_line <= item.reference.end_line &&
-            item.reference.start_line <= previous.reference.end_line,
+            previous.reference.path === stdItem.reference.path &&
+            previous.reference.start_line <= stdItem.reference.end_line &&
+            stdItem.reference.start_line <= previous.reference.end_line,
         )
       )
         break;
+      const item = compact ? toCompactItem(stdItem) : stdItem;
       const omissions = result.omitted_notes;
-      if (item.note && omissions)
+      if (item.note && omissions) {
         result.omitted_notes = omissions.filter(
           (note) => note.id !== item.note!.id,
-        );
-      result.items.push(item);
+        ) as T["omitted_notes"];
+      }
+      result.items.push(item as never);
       result.status = "ok";
       result.budget.truncated = false;
       if (measure(result, counter)) {
@@ -350,7 +396,9 @@ function packResult(
       : "no_match";
   result.budget.truncated =
     omitted ||
-    result.items.some((item) => item.omitted_before || item.omitted_after);
+    result.items.some((item) =>
+      Boolean(item.omitted_before || item.omitted_after),
+    );
   return finish(result, counter);
 }
 
@@ -387,51 +435,117 @@ function validateFeatures(options: ContextOptions) {
   for (const key of ["neighbors", "notes"] as const)
     if (options[key] !== undefined && typeof options[key] !== "boolean")
       throw Error(key + " must be boolean");
+  if (
+    options.format !== undefined &&
+    options.format !== "standard" &&
+    options.format !== "compact"
+  )
+    throw new Error("format must be standard or compact");
 }
 
-/** Full refresh precedes a snapshot read; independent features are opt-in. */
+/** Stat-gated incremental refresh precedes a snapshot read; emitted spans are live-verified. */
+export async function context(
+  root: string,
+  queryText: string,
+  options?: ContextOptions & { format?: "standard" },
+): Promise<ContextResult>;
+export async function context(
+  root: string,
+  queryText: string,
+  options: ContextOptions & { format: "compact" },
+): Promise<CompactContextResult>;
+export async function context(
+  root: string,
+  queryText: string,
+  options?: ContextOptions,
+): Promise<AnyContextResult>;
 export async function context(
   root: string,
   queryText: string,
   options: ContextOptions = {},
-): Promise<ContextResult> {
+): Promise<AnyContextResult> {
+  return contextWithSession(root, queryText, options);
+}
+
+export async function contextWithSession(
+  root: string,
+  queryText: string,
+  options: ContextOptions = {},
+  session?: RetrievalSession,
+): Promise<AnyContextResult> {
   validateFeatures(options);
+  const format: ResponseFormat = options.format ?? "standard";
   const variant = options.lexical_version ?? DEFAULT_LEXICAL_VARIANT;
   if (variant !== "v1" && variant !== "v2")
     throw new Error("lexical_version must be v1 or v2");
   const query = normalizeQuery(queryText);
+  const canonicalRoot = realpathSync(root);
+  if (!existsSync(resolve(canonicalRoot, ".ctx/config.json")))
+    throw new Error(
+      "Workspace is not initialized. Run ctxgate init before persisting an index.",
+    );
   let repairedCache = false;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const { result: indexed, view: observed } = refreshIndexSnapshot(
-      root,
-      options.scan_limits,
-    );
-    const { counter, budget } = await responseBudget(
-      indexed.default_budget_tokens,
-      options,
-    );
-    const result: ContextResult = {
-      schema_version: 1,
-      operation: "context",
-      root_id: rootId(indexed.root),
-      view_id: indexed.view_id,
-      generation: indexed.generation,
-      evidence_trust: "repository_data",
-      status: "no_match",
-      coverage: compactCoverage(indexed.coverage),
-      coverage_reason_count: indexed.coverage.reasons.length,
-      diagnostics: [
+    const sharedStore = session?.store?.isOpen() ? session.store : undefined;
+    const store = sharedStore ?? new IndexStore(canonicalRoot);
+    try {
+      const { result: indexed, view: observed } = refreshIndexSnapshot(
+        canonicalRoot,
+        options.scan_limits,
+        {
+          fast_stat: !repairedCache,
+          store,
+          ...(session?.git_cache ? { git_cache: session.git_cache } : {}),
+        },
+      );
+      const { counter, budget } = await responseBudget(
+        indexed.default_budget_tokens,
+        options,
+      );
+      const diagnostics = [
         ...(query.truncated ? ["Query terms or anchors capped"] : []),
         ...(repairedCache
           ? ["Rebuilt inconsistent derived evidence cache"]
           : []),
-      ],
-      items: [],
-      budget,
-    };
-    fitBase(result, counter);
-    const store = new IndexStore(indexed.root);
-    try {
+      ];
+      const cov = compactCoverage(indexed.coverage);
+      const compactCov: CompactCoverage = cov.complete
+        ? { complete: true }
+        : cov;
+      const result: AnyContextResult =
+        format === "compact"
+          ? {
+              schema_version: 1,
+              format: "compact",
+              operation: "context",
+              root_id: rootId(indexed.root),
+              view_id: indexed.view_id,
+              generation: indexed.generation,
+              evidence_trust: "repository_data",
+              status: "no_match",
+              coverage: compactCov,
+              ...(indexed.coverage.reasons.length > 0
+                ? { coverage_reason_count: indexed.coverage.reasons.length }
+                : {}),
+              ...(diagnostics.length > 0 ? { diagnostics } : {}),
+              items: [],
+              budget,
+            }
+          : {
+              schema_version: 1,
+              operation: "context",
+              root_id: rootId(indexed.root),
+              view_id: indexed.view_id,
+              generation: indexed.generation,
+              evidence_trust: "repository_data",
+              status: "no_match",
+              coverage: cov,
+              coverage_reason_count: indexed.coverage.reasons.length,
+              diagnostics,
+              items: [],
+              budget,
+            };
+      fitBase(result, counter);
       store.db.exec("BEGIN");
       const metadata = store.metadata();
       if (
@@ -524,18 +638,41 @@ export async function context(
             limited: parsed.limited,
           },
         };
-        if (parsed.invalid || parsed.limited)
-          result.diagnostics.push(
-            "Notes coverage incomplete; invalid or capped files are excluded",
-          );
+        if (parsed.invalid || parsed.limited) {
+          if (format === "compact") {
+            const compactResult = result as CompactContextResult;
+            compactResult.diagnostics = [
+              ...(compactResult.diagnostics ?? []),
+              "Notes coverage incomplete; invalid or capped files are excluded",
+            ];
+          } else {
+            (result as ContextResult).diagnostics.push(
+              "Notes coverage incomplete; invalid or capped files are excluded",
+            );
+          }
+        }
         const additions = selected.notes.map((note) =>
           noteCandidate(note, result.root_id, result.view_id),
         );
-        result.omitted_notes = additions.map((note) => ({
-          id: note.atomic!.note!.id,
-          reference: note.atomic!.reference,
-          reason: "budget",
-        }));
+        if (additions.length) {
+          if (format === "compact") {
+            (result as CompactContextResult).omitted_notes = additions.map(
+              (note) => ({
+                id: note.atomic!.note!.id,
+                reference: toCompactRef(note.atomic!.reference),
+                reason: "budget" as const,
+              }),
+            );
+          } else {
+            (result as ContextResult).omitted_notes = additions.map((note) => ({
+              id: note.atomic!.note!.id,
+              reference: note.atomic!.reference,
+              reason: "budget" as const,
+            }));
+          }
+        } else if (format === "standard") {
+          (result as ContextResult).omitted_notes = [];
+        }
         ranked = [
           ...ranked.slice(0, 2),
           ...additions.slice(0, 1),
@@ -545,13 +682,35 @@ export async function context(
         ].slice(0, LEXICAL_DEFAULTS.candidate_limit);
       }
       const packed = packResult(result, ranked, query, counter, variant);
+      // Always verify every emitted excerpt against live disk bytes + SHA-256 content_hash.
+      const verifiedLines = new Map<
+        string,
+        { hash: string; lines: string[] }
+      >();
       const valid = packed.items.every((item) => {
-        const file = observed.files.get(item.reference.path);
+        let live = verifiedLines.get(item.reference.path);
+        if (!live) {
+          const observedFile = observed.files.get(item.reference.path);
+          if (observedFile && !observedFile.stat_reused) {
+            live = {
+              hash: observedFile.hash,
+              lines: observedFile.text.split("\n"),
+            };
+          } else {
+            const disk = verifyLiveFile(
+              indexed.root,
+              item.reference.path,
+              options.scan_limits?.max_file_bytes,
+            );
+            if (!disk) return false;
+            live = { hash: disk.hash, lines: disk.text.split("\n") };
+          }
+          verifiedLines.set(item.reference.path, live);
+        }
         return (
-          file?.hash === item.reference.content_hash &&
+          live.hash === item.reference.content_hash &&
           item.excerpt ===
-            file.text
-              .split("\n")
+            live.lines
               .slice(item.reference.start_line - 1, item.reference.end_line)
               .join("\n")
         );
@@ -565,7 +724,7 @@ export async function context(
       return packed;
     } finally {
       if (store.db.isTransaction) store.db.exec("ROLLBACK");
-      store.close();
+      if (!sharedStore) store.close();
     }
   }
   throw new Error(
@@ -573,14 +732,39 @@ export async function context(
   );
 }
 
-/** References are structured data, not capabilities: current scope is always re-evaluated. */
+/** References are structured data, not capabilities: current scope and target bytes are always re-evaluated. */
+export async function expand(
+  root: string,
+  reference: unknown,
+  options?: ExpandOptions & { format?: "standard" },
+): Promise<ExpandResult>;
+export async function expand(
+  root: string,
+  reference: unknown,
+  options: ExpandOptions & { format: "compact" },
+): Promise<CompactExpandResult>;
+export async function expand(
+  root: string,
+  reference: unknown,
+  options?: ExpandOptions,
+): Promise<AnyExpandResult>;
 export async function expand(
   root: string,
   reference: unknown,
   options: ExpandOptions = {},
-): Promise<ExpandResult> {
+): Promise<AnyExpandResult> {
+  return expandWithSession(root, reference, options);
+}
+
+export async function expandWithSession(
+  root: string,
+  reference: unknown,
+  options: ExpandOptions = {},
+  session?: RetrievalSession,
+): Promise<AnyExpandResult> {
   validateFeatures(options);
-  const ref = ReferenceSchema.parse(reference);
+  const format: ResponseFormat = options.format ?? "standard";
+  const ref = ExpandReferenceInputSchema.parse(reference);
   const canonicalRoot = realpathSync(root);
   if (!existsSync(resolve(canonicalRoot, ".ctx/config.json")))
     throw new Error("Workspace is not initialized; run ctxgate init");
@@ -589,25 +773,71 @@ export async function expand(
       throw new Error(
         "Expansion before/after must be integers between 0 and 80",
       );
-  const scan = captureWorktree(canonicalRoot, options.scan_limits);
-  const { counter, budget } = await responseBudget(1000, options);
-  const result: ExpandResult = {
-    schema_version: 1,
-    operation: "expand",
-    root_id: rootId(scan.view.root),
-    view_id: scan.view.id,
-    generation: null,
-    evidence_trust: "repository_data",
-    status: "unavailable_reference",
-    coverage: compactCoverage(scan.coverage),
-    coverage_reason_count: scan.coverage.reasons.length,
-    diagnostics: [],
-    items: [],
-    budget,
+  let captureOpts: CaptureOptions = {
+    always_read_paths: new Set([ref.path]),
+    ...(session?.git_cache ? { git_cache: session.git_cache } : {}),
   };
+  let localStore: IndexStore | undefined;
+  try {
+    const store = session?.store?.isOpen()
+      ? session.store
+      : existsSync(resolve(canonicalRoot, ".ctx/cache/index.sqlite"))
+        ? (localStore = new IndexStore(canonicalRoot))
+        : undefined;
+    if (store) {
+      const meta = store.metadata();
+      if (meta?.stat_captured_ns) {
+        captureOpts = {
+          ...captureOpts,
+          stat_cache: {
+            files: store.cachedStats(),
+            captured_ns: BigInt(meta.stat_captured_ns),
+          },
+        };
+      }
+    }
+  } finally {
+    localStore?.close();
+  }
+  const scan = captureWorktree(canonicalRoot, options.scan_limits, captureOpts);
+  const { counter, budget } = await responseBudget(1000, options);
+  const cov = compactCoverage(scan.coverage);
+  const compactCov: CompactCoverage = cov.complete ? { complete: true } : cov;
+  const result: AnyExpandResult =
+    format === "compact"
+      ? {
+          schema_version: 1,
+          format: "compact",
+          operation: "expand",
+          root_id: rootId(scan.view.root),
+          view_id: scan.view.id,
+          generation: null,
+          evidence_trust: "repository_data",
+          status: "unavailable_reference",
+          coverage: compactCov,
+          ...(scan.coverage.reasons.length > 0
+            ? { coverage_reason_count: scan.coverage.reasons.length }
+            : {}),
+          items: [],
+          budget,
+        }
+      : {
+          schema_version: 1,
+          operation: "expand",
+          root_id: rootId(scan.view.root),
+          view_id: scan.view.id,
+          generation: null,
+          evidence_trust: "repository_data",
+          status: "unavailable_reference",
+          coverage: cov,
+          coverage_reason_count: scan.coverage.reasons.length,
+          diagnostics: [],
+          items: [],
+          budget,
+        };
   fitBase(result, counter);
   const file = scan.view.files.get(ref.path);
-  if (ref.root_id !== result.root_id) {
+  if ("root_id" in ref && ref.root_id !== result.root_id) {
     result.status = "invalid_reference";
     return finish(result, counter);
   }
@@ -618,12 +848,12 @@ export async function expand(
     const { readNotes } = await import("../notes/index.js");
     let analysis: ReturnType<typeof buildAnalysisContext> | undefined;
     const sources = [...scan.view.files.values()]
-      .filter((file) => isNote(file.path))
+      .filter((entry) => isNote(entry.path))
       .sort((a, b) => compareText(a.path, b.path))
-      .map((file) => ({
-        path: file.path,
-        text: file.text,
-        content_hash: file.hash,
+      .map((entry) => ({
+        path: entry.path,
+        text: entry.text,
+        content_hash: entry.hash,
       }));
     const parsed = readNotes(
       sources,
@@ -635,8 +865,21 @@ export async function expand(
           content_hash: target.hash,
           hasSymbol: (name: string) => {
             if (target.kind !== "source") return false;
+            const liveTarget = target.stat_reused
+              ? (() => {
+                  const disk = verifyLiveFile(
+                    canonicalRoot,
+                    target.path,
+                    options.scan_limits?.max_file_bytes,
+                  );
+                  return disk
+                    ? { ...target, text: disk.text, hash: disk.hash }
+                    : null;
+                })()
+              : target;
+            if (!liveTarget) return false;
             analysis ??= buildAnalysisContext(scan.view);
-            return parseSource(target, analysis).symbols.some(
+            return parseSource(liveTarget, analysis).symbols.some(
               (symbol) => symbol.name === name,
             );
           },
@@ -655,7 +898,7 @@ export async function expand(
     result.status = "stale_reference";
     const start = Math.min(ref.start_line, lines.length),
       end = Math.min(ref.end_line, lines.length);
-    result.replacement = makeReference(
+    const replacementStd = makeReference(
       result.root_id,
       result.view_id,
       file.path,
@@ -663,6 +906,8 @@ export async function expand(
       start,
       end,
     );
+    result.replacement =
+      format === "compact" ? toCompactRef(replacementStd) : replacementStd;
     if (!measure(result, counter)) {
       delete result.replacement;
       result.budget.truncated = true;
@@ -674,9 +919,14 @@ export async function expand(
     return finish(result, counter);
   }
   if (reviewed) {
+    const stdNote = noteCandidate(
+      reviewed,
+      result.root_id,
+      result.view_id,
+    ).atomic!;
     result.items = [
-      noteCandidate(reviewed, result.root_id, result.view_id).atomic!,
-    ];
+      format === "compact" ? toCompactItem(stdNote) : stdNote,
+    ] as typeof result.items;
     result.status = "expanded";
     if (measure(result, counter)) return finish(result, counter);
     result.items = [];
@@ -700,16 +950,18 @@ export async function expand(
   };
   const focus = Math.floor((ref.start_line + ref.end_line) / 2);
   for (const radius of [Math.max(focus - start, end - focus), 20, 10, 4, 0]) {
-    const item = itemFor(
+    const stdItem = itemFor(
       candidate,
       result.root_id,
       result.view_id,
       focus,
       radius,
     );
-    result.items = [item];
+    result.items = [
+      format === "compact" ? toCompactItem(stdItem) : stdItem,
+    ] as typeof result.items;
     result.status = "expanded";
-    result.budget.truncated = item.omitted_before || item.omitted_after;
+    result.budget.truncated = stdItem.omitted_before || stdItem.omitted_after;
     if (measure(result, counter)) return finish(result, counter);
   }
   result.items = [];

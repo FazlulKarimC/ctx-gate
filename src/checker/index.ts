@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync, realpathSync, statSync } from "node:fs";
+import { lstatSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { resolve, posix } from "node:path";
 import { Minimatch } from "minimatch";
 import ignore from "ignore";
@@ -89,8 +89,7 @@ const safeReason = (
     : {}),
 });
 type PolicyScan = NonNullable<CaptureOptions["enforcement"]>;
-function excluded(
-  path: string,
+function compileExclusions(
   policy: Config,
   ignoreFiles: PolicyScan["ignore_files"],
 ) {
@@ -101,25 +100,27 @@ function excluded(
         test: ignore().add(file.text),
       }))
       .sort((a, b) => a.base.length - b.base.length);
-  const parts = path.split("/");
-  for (let index = 0; index < parts.length; index++) {
-    const candidate =
-      parts.slice(0, index + 1).join("/") +
-      (index < parts.length - 1 ? "/" : "");
-    let ignored = false;
-    for (const rule of rules)
-      if (!rule.base || candidate.startsWith(rule.base + "/")) {
-        const local = rule.base
-          ? candidate.slice(rule.base.length + 1)
-          : candidate;
-        if (!local) continue;
-        const result = rule.test.test(local);
-        if (result.ignored) ignored = true;
-        else if (result.unignored) ignored = false;
-      }
-    if (ignored || explicit.ignores(candidate)) return true;
-  }
-  return false;
+  return (path: string) => {
+    const parts = path.split("/");
+    for (let index = 0; index < parts.length; index++) {
+      const candidate =
+        parts.slice(0, index + 1).join("/") +
+        (index < parts.length - 1 ? "/" : "");
+      let ignored = false;
+      for (const rule of rules)
+        if (!rule.base || candidate.startsWith(rule.base + "/")) {
+          const local = rule.base
+            ? candidate.slice(rule.base.length + 1)
+            : candidate;
+          if (!local) continue;
+          const result = rule.test.test(local);
+          if (result.ignored) ignored = true;
+          else if (result.unignored) ignored = false;
+        }
+      if (ignored || explicit.ignores(candidate)) return true;
+    }
+    return false;
+  };
 }
 function analyze(
   scan: ScanResult,
@@ -127,6 +128,8 @@ function analyze(
   ignoreFiles: PolicyScan["ignore_files"],
   side: "baseline" | "target",
 ) {
+  const isExcluded = compileExclusions(policy, ignoreFiles);
+  const rootId = digest(scan.view.root);
   const roots = policy.roots.map(
     (root) => posix.normalize(root).replace(/\/$/, "") || ".",
   );
@@ -160,7 +163,7 @@ function analyze(
     if (
       exclusion.path === ".git" ||
       exclusion.path === ".ctx/cache" ||
-      excluded(exclusion.path, policy, ignoreFiles)
+      isExcluded(exclusion.path)
     )
       continue;
     if (
@@ -193,6 +196,7 @@ function analyze(
     const syntax = parseSource(file, context);
     for (const error of syntax.errors)
       add("syntax_or_project_error", error, file.path);
+    let fileLines: string[] | undefined;
     for (const edge of resolveImports(file, syntax, context)) {
       if (++edges > 25000) {
         add("edge_limit", "Check stopped after 25000 rule-source imports");
@@ -224,7 +228,8 @@ function analyze(
             ]),
           );
           if (findings.has(id)) continue;
-          const line = file.text.split("\n")[edge.line - 1] ?? "";
+          fileLines ??= file.text.split("\n");
+          const line = fileLines[edge.line - 1] ?? "";
           findings.set(id, {
             id,
             rule_id: rule.id,
@@ -238,7 +243,7 @@ function analyze(
             observed_in: side,
             reference: {
               schema_version: 1,
-              root_id: digest(scan.view.root),
+              root_id: rootId,
               view_id: scan.view.id,
               path: file.path,
               content_hash: file.hash,
@@ -354,8 +359,13 @@ export function check(root: string, input: CheckOptions = {}): CheckResult {
     let policy: Config;
     if (options.policy_file) {
       const path = resolve(canonical, options.policy_file);
-      if (statSync(path).size > 1024 * 1024)
-        throw Error("Trusted policy file exceeds 1 MiB");
+      const policyStat = lstatSync(path);
+      if (
+        policyStat.isSymbolicLink() ||
+        !policyStat.isFile() ||
+        statSync(path).size > 1024 * 1024
+      )
+        throw Error("Trusted policy file must be a regular file within 1 MiB");
       policy = ConfigSchema.parse(JSON.parse(readFileSync(path, "utf8")));
       result.policy_source = "explicit_config";
     } else if (options.policy) {
@@ -546,7 +556,9 @@ export function check(root: string, input: CheckOptions = {}): CheckResult {
   const offset = options.cursor?.offset ?? 0;
   if (
     options.cursor &&
-    (options.cursor.fingerprint !== result.manifest_hash || offset > all.length)
+    (options.cursor.fingerprint !== result.manifest_hash ||
+      offset > all.length ||
+      (all.length > 0 && offset >= all.length))
   ) {
     result.status = "stale_cursor";
     result.exit_code = 2;

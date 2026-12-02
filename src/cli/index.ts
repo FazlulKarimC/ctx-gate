@@ -13,6 +13,7 @@ import {
   type Encoding,
   type LexicalVariant,
 } from "../retrieval/index.js";
+import { type ResponseFormat } from "../contracts/index.js";
 
 try {
   const { values, positionals } = parseArgs({
@@ -32,9 +33,12 @@ try {
       notes: { type: "boolean" },
       ref: { type: "string" },
       budget: { type: "string" },
+      "budget-tokens": { type: "string" },
       remaining: { type: "string" },
       encoding: { type: "string" },
+      format: { type: "string" },
       "max-bytes": { type: "string" },
+      "verify-hashes": { type: "boolean" },
       before: { type: "string" },
       after: { type: "string" },
       help: { type: "boolean", short: "h" },
@@ -45,7 +49,7 @@ try {
   const command = positionals[0];
   if (values.help || !command) {
     console.log(
-      "ctxgate <init|doctor|index|context|expand|check|mcp> [--root <directory>] [--json]\ncontext --query <text> [--neighbors] [--notes] [--lexical-version v1|v2] [--budget 2000] [--encoding estimate|cl100k_base|o200k_base]\nexpand --ref <reference-JSON> [--notes] [--budget 1000] [--before 20] [--after 20]\ncheck [--base <full-SHA|empty>] [--target <full-SHA|worktree>] [--policy-ref <trusted-full-SHA>] [--policy-file <trusted-JSON>] [--mode advisory|required] [--page-size 20] [--cursor <JSON>] [--max-bytes 16384]\nmcp --root <initialized-repository>: stdio ctx_context/ctx_expand/ctx_check, fixed root.\nCheck emits compact JSON. Exit: 0 acceptable, 1 new violations in required mode, 2 incomplete/invalid.",
+      "ctxgate <init|doctor|index|context|expand|check|mcp> [--root <directory>] [--json]\nindex [--verify-hashes] [--json]\ncontext --query <text> [--neighbors] [--notes] [--lexical-version v1|v2] [--budget 2000] [--format standard|compact] [--encoding estimate|cl100k_base|o200k_base]\nexpand --ref <reference-JSON> [--notes] [--budget 1000] [--format standard|compact] [--before 20] [--after 20]\ncheck [--base <full-SHA|empty>] [--target <full-SHA|worktree>] [--policy-ref <trusted-full-SHA>] [--policy-file <trusted-JSON>] [--mode advisory|required] [--page-size 20] [--cursor <JSON>] [--max-bytes 16384]\nmcp --root <initialized-repository>: stdio ctx_context/ctx_expand/ctx_check, fixed root.\nCheck emits compact JSON. Exit: 0 acceptable, 1 new violations in required mode, 2 incomplete/invalid.",
     );
   } else {
     if (positionals.length !== 1)
@@ -79,12 +83,14 @@ try {
       process.exitCode = result.exit_code;
     } else {
       const budget: BudgetOptions = {};
-      if (values.budget !== undefined)
-        budget.budget_tokens = Number(values.budget);
+      const budgetArg = values.budget ?? values["budget-tokens"];
+      if (budgetArg !== undefined) budget.budget_tokens = Number(budgetArg);
       if (values.remaining !== undefined)
         budget.remaining_tokens = Number(values.remaining);
       if (values.encoding !== undefined)
         budget.encoding = values.encoding as Encoding;
+      if (values.format !== undefined)
+        budget.format = values.format as ResponseFormat;
       if (values["max-bytes"] !== undefined)
         budget.max_bytes = Number(values["max-bytes"]);
       const result =
@@ -93,7 +99,9 @@ try {
           : command === "doctor"
             ? await doctor(root)
             : command === "index"
-              ? refreshIndex(root)
+              ? refreshIndex(root, {
+                  verify_hashes: values["verify-hashes"] ?? true,
+                })
               : command === "context"
                 ? await context(root, values.query ?? "", {
                     ...budget,

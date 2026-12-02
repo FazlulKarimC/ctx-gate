@@ -48,6 +48,7 @@ interface Project {
   options: ts.CompilerOptions;
   files: Set<string>;
   valid: boolean;
+  resolutionCache?: ts.ModuleResolutionCache;
 }
 interface PackageInfo {
   path: string;
@@ -60,6 +61,7 @@ export interface AnalysisContext {
   packages: PackageInfo[];
   reasons: Coverage["reasons"];
   fingerprint: string;
+  defaultResolutionCache: ts.ModuleResolutionCache;
 }
 const defaultOptions: ts.CompilerOptions = {
   module: ts.ModuleKind.NodeNext,
@@ -143,6 +145,11 @@ export function buildAnalysisContext(view: MemoryView): AnalysisContext {
         parsed.fileNames.map((file) => canonical(view, resolve(file))),
       ),
       valid: errors.length === 0,
+      resolutionCache: ts.createModuleResolutionCache(
+        view.root,
+        (candidate) => canonical(view, candidate),
+        parsed.options,
+      ),
     });
     for (const reference of parsed.projectReferences ?? [])
       addProject(
@@ -164,6 +171,11 @@ export function buildAnalysisContext(view: MemoryView): AnalysisContext {
     packages,
     reasons,
     fingerprint: digest(JSON.stringify({ analyzer: ANALYZER_VERSION, inputs })),
+    defaultResolutionCache: ts.createModuleResolutionCache(
+      view.root,
+      (candidate) => canonical(view, candidate),
+      defaultOptions,
+    ),
   };
 }
 
@@ -430,11 +442,7 @@ export function resolveImports(
   context: AnalysisContext,
 ): ImportFact[] {
   const project = projectFor(context, file.path);
-  const cache = ts.createModuleResolutionCache(
-    context.view.root,
-    (path) => canonical(context.view, path),
-    project.options,
-  );
+  const cache = project.resolutionCache ?? context.defaultResolutionCache;
   return syntax.imports.map((raw) => {
     const result = (
       resolution: ResolutionState,

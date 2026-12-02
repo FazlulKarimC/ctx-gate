@@ -89,6 +89,24 @@ export const ReferenceSchema = z
     "Reference end precedes start",
   );
 export type EvidenceReference = z.infer<typeof ReferenceSchema>;
+export const CompactReferenceSchema = z
+  .object({
+    path: projectPath,
+    content_hash: z.string().regex(/^[a-f0-9]{64}$/),
+    start_line: z.number().int().positive(),
+    end_line: z.number().int().positive(),
+  })
+  .strict()
+  .refine(
+    (value) => value.end_line >= value.start_line,
+    "Reference end precedes start",
+  );
+export type CompactReference = z.infer<typeof CompactReferenceSchema>;
+export const ExpandReferenceInputSchema = z.union([
+  ReferenceSchema,
+  CompactReferenceSchema,
+]);
+export type ResponseFormat = "standard" | "compact";
 export const NoteSchema = z
   .object({
     id: z.string().regex(/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,79}$/),
@@ -276,6 +294,85 @@ export const ExpandResultSchema = z
     "Response exceeds counted or byte budget",
   );
 export type ExpandResult = z.infer<typeof ExpandResultSchema>;
+
+export const CompactEvidenceItemSchema = z
+  .object({
+    reference: CompactReferenceSchema,
+    kind: z.enum(["source", "test", "config", "documentation", "note"]),
+    reason: z.string().min(1),
+    excerpt: z.string(),
+    omitted_before: z.literal(true).optional(),
+    omitted_after: z.literal(true).optional(),
+    relationship: EvidenceItemSchema.shape.relationship,
+    note: EvidenceItemSchema.shape.note,
+  })
+  .strict();
+export type CompactEvidenceItem = z.infer<typeof CompactEvidenceItemSchema>;
+
+export const CompactCoverageSchema = z.union([
+  z.object({ complete: z.literal(true) }).strict(),
+  CoverageSchema,
+]);
+export type CompactCoverage = z.infer<typeof CompactCoverageSchema>;
+
+const CompactRetrievalEnvelope = {
+  schema_version: z.literal(1),
+  format: z.literal("compact"),
+  root_id: z.string().regex(/^[a-f0-9]{64}$/),
+  view_id: z.string().min(1),
+  generation: z.number().int().nonnegative().nullable(),
+  evidence_trust: z.literal("repository_data"),
+  coverage: CompactCoverageSchema,
+  coverage_reason_count: z.number().int().positive().optional(),
+  diagnostics: z.array(z.string()).min(1).optional(),
+  items: z.array(CompactEvidenceItemSchema),
+  budget: RetrievalEnvelope.budget,
+};
+export const CompactContextResultSchema = z
+  .object({
+    ...CompactRetrievalEnvelope,
+    operation: z.literal("context"),
+    status: z.enum(["ok", "no_match", "budget_too_small"]),
+    features: ContextResultSchema.shape.features,
+    omitted_notes: z
+      .array(
+        z
+          .object({
+            id: z.string(),
+            reference: CompactReferenceSchema,
+            reason: z.literal("budget"),
+          })
+          .strict(),
+      )
+      .max(2)
+      .optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.budget.count <= value.budget.limit &&
+      value.budget.bytes <= value.budget.byte_limit,
+    "Response exceeds counted or byte budget",
+  );
+export type CompactContextResult = z.infer<typeof CompactContextResultSchema>;
+
+export const CompactExpandResultSchema = z
+  .object({
+    ...CompactRetrievalEnvelope,
+    operation: z.literal("expand"),
+    status: ExpandResultSchema.shape.status,
+    replacement: CompactReferenceSchema.optional(),
+  })
+  .strict()
+  .refine(
+    (value) =>
+      value.budget.count <= value.budget.limit &&
+      value.budget.bytes <= value.budget.byte_limit,
+    "Response exceeds counted or byte budget",
+  );
+export type CompactExpandResult = z.infer<typeof CompactExpandResultSchema>;
+export type AnyContextResult = ContextResult | CompactContextResult;
+export type AnyExpandResult = ExpandResult | CompactExpandResult;
 export const CheckCursorSchema = z
   .object({
     schema_version: z.literal(1),

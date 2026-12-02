@@ -254,6 +254,13 @@ test("bounded pages preserve full verdict and counts; changed view/options inval
   }
   assert.equal(new Set(seen).size, 7);
   assert.equal(
+    required(root, debt, {
+      ...options,
+      cursor: { schema_version: 1, fingerprint: cursor.fingerprint, offset: 7 },
+    }).status,
+    "stale_cursor",
+  );
+  assert.equal(
     required(root, debt, { ...options, page_size: 2, cursor }).status,
     "stale_cursor",
   );

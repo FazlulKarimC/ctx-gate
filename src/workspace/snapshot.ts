@@ -31,17 +31,48 @@ export const isNotePath = (path: string) =>
   path.toLowerCase().startsWith(".ctx/notes/");
 export type FileKind =
   "source" | "documentation" | "configuration" | "metadata";
+export interface StatInfo {
+  mtime_ns: string;
+  ctime_ns: string;
+  ino: string;
+}
 export interface SnapshotFile {
   path: string;
   text: string;
   hash: string;
   bytes: number;
   kind: FileKind;
+  stat?: StatInfo;
+  stat_reused?: boolean;
 }
 export interface ScanLimits {
   max_files?: number;
   max_bytes?: number;
   max_file_bytes?: number;
+}
+export interface StatCacheEntry {
+  content_hash: string;
+  bytes: number;
+  kind: string;
+  mtime_ns: string | null;
+  ctime_ns: string | null;
+  ino: string | null;
+}
+export interface StatCacheInput {
+  files: ReadonlyMap<string, StatCacheEntry>;
+  captured_ns: bigint;
+  racy_window_ns?: bigint;
+}
+export interface GitIgnoreCache {
+  root: string;
+  git_root: string;
+  git_dir: string;
+  git_entry_sig: string;
+  info_exclude_sig: string;
+  git_config_sig: string;
+  gitignore_sig: string;
+  candidates_hash: string;
+  ignored: Set<string>;
 }
 /** Explicit trusted enforcement discovery; never derived from the candidate. */
 export interface CaptureOptions {
@@ -50,6 +81,9 @@ export interface CaptureOptions {
     ignore_files: { path: string; text: string }[];
   };
   metadata_only?: boolean;
+  stat_cache?: StatCacheInput;
+  always_read_paths?: ReadonlySet<string>;
+  git_cache?: GitIgnoreCache;
 }
 export interface ScanResult {
   view: MemoryView;
@@ -93,7 +127,7 @@ const sensitive = (path: string) =>
   /(^|\/)(?:\.env(?:\..*)?|credentials(?:\..*)?|id_rsa|id_ed25519)$|\.(?:pem|key|pfx|p12)$/i.test(
     path,
   );
-const configurationInput = (path: string) =>
+export const isConfigurationPath = (path: string) =>
   /(^|\/)(?:package\.json|(?:tsconfig|jsconfig)(?:\.[^/]+)?\.json|\.gitignore|pnpm-lock\.yaml|yarn\.lock|package-lock\.json|npm-shrinkwrap\.json)$/.test(
     path,
   ) || path === ".ctx/config.json";
@@ -384,68 +418,139 @@ export function captureWorktree(
             path === scope ||
             path.startsWith(scope.replace(/\/$/, "") + "/"),
         );
-        if (
-          inRoots ||
-          configurationInput(path) ||
-          path.startsWith(".ctx/notes/")
-        )
+        if (inRoots || isConfigurationPath(path) || isNotePath(path))
           candidates.push(path);
       }
     }
   }
   walk(root, "", []);
+  const statSig = (targetPath: string) => {
+    try {
+      const info = lstatSync(targetPath, { bigint: true });
+      return `${info.size}:${info.mtimeNs}:${info.ctimeNs}:${info.ino}`;
+    } catch {
+      return "missing";
+    }
+  };
+  const comparePaths = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+  const candidatesHash =
+    !options.enforcement && candidates.length
+      ? digest(candidates.join("\0"))
+      : "";
+  const gitignoreSig = !options.enforcement
+    ? digest(
+        [...ignoreFiles.entries()]
+          .sort((a, b) => comparePaths(a[0], b[0]))
+          .map(([p, t]) => p + "\0" + t)
+          .join("\0"),
+      )
+    : "";
+  const rootGitSig = !options.enforcement ? statSig(resolve(root, ".git")) : "";
   let git: ScanResult["git"] = null;
-  try {
-    const run = (...args: string[]) =>
-      execFileSync("git", ["-C", root, ...args], {
-        encoding: "utf8",
-        stdio: ["pipe", "pipe", "ignore"],
-        windowsHide: true,
-        timeout: 5000,
-      });
-    const toplevel = realpathSync(run("rev-parse", "--show-toplevel").trim());
-    if (toplevel === root) {
-      git = {
-        root: toplevel,
-        directory: run("rev-parse", "--absolute-git-dir").trim(),
-      };
-      if (candidates.length && !options.enforcement) {
-        try {
-          const output = execFileSync(
-            "git",
-            ["-C", root, "check-ignore", "--no-index", "--stdin", "-z"],
-            {
-              input: candidates.join("\0") + "\0",
-              encoding: "utf8",
-              stdio: ["pipe", "pipe", "ignore"],
-              windowsHide: true,
-              timeout: 5000,
-              maxBuffer: 4 * 1024 * 1024,
-            },
-          );
-          const ignored = new Set(output.split("\0").filter(Boolean));
-          for (let i = candidates.length - 1; i >= 0; i--)
-            if (ignored.has(candidates[i]!)) {
-              exclusions.push({ path: candidates[i]!, reason: "git_ignore" });
-              candidates.splice(i, 1);
+  const cachedGit = options.git_cache;
+  if (
+    !options.enforcement &&
+    cachedGit &&
+    cachedGit.root === root &&
+    cachedGit.git_entry_sig === rootGitSig &&
+    cachedGit.gitignore_sig === gitignoreSig &&
+    cachedGit.candidates_hash === candidatesHash &&
+    statSig(resolve(cachedGit.git_dir, "info/exclude")) ===
+      cachedGit.info_exclude_sig &&
+    statSig(resolve(cachedGit.git_dir, "config")) === cachedGit.git_config_sig
+  ) {
+    git = { root: cachedGit.git_root, directory: cachedGit.git_dir };
+    if (candidates.length && cachedGit.ignored.size) {
+      for (let i = candidates.length - 1; i >= 0; i--) {
+        if (cachedGit.ignored.has(candidates[i]!)) {
+          exclusions.push({ path: candidates[i]!, reason: "git_ignore" });
+          candidates.splice(i, 1);
+        }
+      }
+    }
+  } else {
+    try {
+      const revParse = execFileSync(
+        "git",
+        ["-C", root, "rev-parse", "--show-toplevel", "--absolute-git-dir"],
+        {
+          encoding: "utf8",
+          stdio: ["pipe", "pipe", "ignore"],
+          windowsHide: true,
+          timeout: 5000,
+        },
+      )
+        .trim()
+        .split(/\r?\n/);
+      const toplevel = realpathSync((revParse[0] ?? "").trim());
+      if (toplevel === root) {
+        const gitDir = (revParse[1] ?? "").trim();
+        git = { root: toplevel, directory: gitDir };
+        const ignored = new Set<string>();
+        if (candidates.length && !options.enforcement) {
+          try {
+            const batchSize = 1000;
+            for (let first = 0; first < candidates.length; first += batchSize) {
+              const batch = candidates.slice(first, first + batchSize);
+              try {
+                const output = execFileSync(
+                  "git",
+                  ["-C", root, "check-ignore", "--no-index", "--stdin", "-z"],
+                  {
+                    input: batch.join("\0") + "\0",
+                    encoding: "utf8",
+                    stdio: ["pipe", "pipe", "ignore"],
+                    windowsHide: true,
+                    timeout: 5000,
+                    maxBuffer: 4 * 1024 * 1024,
+                  },
+                );
+                for (const item of output.split("\0"))
+                  if (item) ignored.add(item);
+              } catch (error) {
+                if ((error as { status?: number }).status !== 1) throw error;
+              }
             }
-        } catch (error) {
-          if ((error as { status?: number }).status !== 1)
+            for (let i = candidates.length - 1; i >= 0; i--)
+              if (ignored.has(candidates[i]!)) {
+                exclusions.push({ path: candidates[i]!, reason: "git_ignore" });
+                candidates.splice(i, 1);
+              }
+            if (options.git_cache) {
+              Object.assign(options.git_cache, {
+                root,
+                git_root: toplevel,
+                git_dir: gitDir,
+                git_entry_sig: rootGitSig,
+                info_exclude_sig: statSig(resolve(gitDir, "info/exclude")),
+                git_config_sig: statSig(resolve(gitDir, "config")),
+                gitignore_sig: gitignoreSig,
+                candidates_hash: candidatesHash,
+                ignored,
+              });
+            }
+          } catch {
             reasons.push({
               code: "git_ignore_failed",
               message: "Git global/info ignore evaluation failed",
             });
+          }
         }
       }
+    } catch {
+      /* Non-Git folders remain supported and are explicitly identified. */
     }
-  } catch {
-    /* Non-Git folders remain supported and are explicitly identified. */
   }
   const files: SnapshotFile[] = [];
   let bytes = 0;
-  for (const path of [
-    ...new Set([...candidates, ...ignoreFiles.keys()]),
-  ].sort()) {
+  const racyWindowNs = options.stat_cache?.racy_window_ns ?? 2_000_000_000n;
+  const racyThresholdNs = options.stat_cache
+    ? options.stat_cache.captured_ns - racyWindowNs
+    : 0n;
+  const allPaths = [...new Set([...candidates, ...ignoreFiles.keys()])].sort(
+    comparePaths,
+  );
+  for (const path of allPaths) {
     if (files.length >= maxFiles) {
       reasons.push({
         code: "file_limit",
@@ -456,7 +561,7 @@ export function captureWorktree(
     }
     try {
       const absolute = resolve(root, path);
-      const before = lstatSync(absolute);
+      const before = lstatSync(absolute, { bigint: true });
       if (!before.isFile() || before.isSymbolicLink()) {
         reasons.push({
           code: "source_changed",
@@ -465,11 +570,46 @@ export function captureWorktree(
         });
         continue;
       }
-      if (before.size > maxFileBytes || bytes + before.size > maxBytes) {
+      const fileSize = Number(before.size);
+      if (fileSize > maxFileBytes || bytes + fileSize > maxBytes) {
         reasons.push({
           code: "byte_limit",
           message: "Eligible content exceeds byte limit",
           path,
+        });
+        continue;
+      }
+      const mtimeNs = before.mtimeNs.toString();
+      const ctimeNs = before.ctimeNs.toString();
+      const ino = before.ino.toString();
+      const expectedKind = kindOf(path)!;
+      const cached =
+        !options.enforcement &&
+        options.stat_cache &&
+        !options.always_read_paths?.has(path) &&
+        !isConfigurationPath(path) &&
+        !isNotePath(path)
+          ? options.stat_cache.files.get(path)
+          : undefined;
+      if (
+        cached &&
+        cached.bytes === fileSize &&
+        cached.kind === expectedKind &&
+        cached.mtime_ns === mtimeNs &&
+        cached.ctime_ns === ctimeNs &&
+        cached.ino === ino &&
+        before.mtimeNs < racyThresholdNs &&
+        before.ctimeNs < racyThresholdNs
+      ) {
+        bytes += fileSize;
+        files.push({
+          path,
+          text: "",
+          bytes: fileSize,
+          hash: cached.content_hash,
+          kind: expectedKind,
+          stat: { mtime_ns: mtimeNs, ctime_ns: ctimeNs, ino },
+          stat_reused: true,
         });
         continue;
       }
@@ -478,10 +618,10 @@ export function captureWorktree(
       if (rel.startsWith(".." + sep) || rel === ".." || isAbsolute(rel))
         throw new Error("Source escaped workspace root");
       const data = readFileSync(absolute);
-      const after = lstatSync(absolute);
+      const after = lstatSync(absolute, { bigint: true });
       if (
-        data.length !== before.size ||
-        before.mtimeMs !== after.mtimeMs ||
+        BigInt(data.length) !== before.size ||
+        before.mtimeNs !== after.mtimeNs ||
         before.ino !== after.ino ||
         data.includes(0)
       ) {
@@ -498,7 +638,8 @@ export function captureWorktree(
         text: data.toString("utf8"),
         bytes: data.length,
         hash: digest(data),
-        kind: kindOf(path)!,
+        kind: expectedKind,
+        stat: { mtime_ns: mtimeNs, ctime_ns: ctimeNs, ino },
       });
     } catch (error) {
       reasons.push({
@@ -519,8 +660,7 @@ export function captureWorktree(
     coverage: {
       complete: reasons.length === 0,
       checked_files: files.length,
-      skipped_files:
-        new Set([...candidates, ...ignoreFiles.keys()]).size - files.length,
+      skipped_files: allPaths.length - files.length,
       reasons,
     },
     exclusions,
@@ -528,4 +668,45 @@ export function captureWorktree(
     scan_ms: performance.now() - started,
     bytes,
   };
+}
+
+/** Verify live disk bytes for an emitted/expanded relative path without trusting cached bytes. */
+export function verifyLiveFile(
+  root: string,
+  filePath: string,
+  maxFileBytes = 1024 * 1024,
+): { hash: string; text: string; bytes: number } | null {
+  try {
+    const canonicalRoot = realpathSync(root);
+    const absolute = resolve(canonicalRoot, filePath);
+    const before = lstatSync(absolute, { bigint: true });
+    if (!before.isFile() || before.isSymbolicLink()) return null;
+    if (Number(before.size) > maxFileBytes) return null;
+    const actual = realpathSync(absolute);
+    const rel = relative(canonicalRoot, actual);
+    if (rel.startsWith(".." + sep) || rel === ".." || isAbsolute(rel))
+      return null;
+    const normRel = forward(rel);
+    const samePath =
+      process.platform === "win32" || process.platform === "darwin"
+        ? normRel.toLowerCase() === filePath.toLowerCase()
+        : normRel === filePath;
+    if (!samePath) return null;
+    const data = readFileSync(absolute);
+    const after = lstatSync(absolute, { bigint: true });
+    if (
+      BigInt(data.length) !== before.size ||
+      before.mtimeNs !== after.mtimeNs ||
+      before.ino !== after.ino ||
+      data.includes(0)
+    )
+      return null;
+    return {
+      hash: digest(data),
+      text: data.toString("utf8"),
+      bytes: data.length,
+    };
+  } catch {
+    return null;
+  }
 }
